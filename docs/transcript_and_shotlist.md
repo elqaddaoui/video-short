@@ -37,3 +37,25 @@ Wording cross-checked with Whisper and Gemini.
 | 14 | 28.40-30.80 | يديك بجوج ميتين | Both hands hang limp; the person looks from one to the other | two soft drops | Head tips forward, camera whips with it |
 | 15 | 30.80-32.80 | ورّك بنيفك | Profile close-up: nose presses 1, 5, 0 on the phone | real tap sounds | Nose tap ripples the screen into morning light |
 | 16 | 32.80-35.33 | صيفطها | Hands work again and tap send, then settle on a friend asleep on their own hand | send swipe, cloth | End |
+
+## Final shot list (approved; supersedes the draft above)
+
+| # | Shot | Time (s) | What is on screen |
+|---|---|---|---|
+| 1 | hook | 0.00-1.80 | dead hand drops by the sleeper's face, eyes open |
+| 2 | lift | 1.80-3.65 | good hand lifts the limp wrist, lets it flop |
+| 3 | vessel | 3.65-5.05 | blood vessel beside the nerve |
+| 4 | orbit | 5.05-7.00 | camera circles to the nerve |
+| 5 | cable | 7.00-8.45 | cut electric cable beside a cut nerve, lamp |
+| 6 | pathway | 8.45-11.20 | signal from brain down the arm to the fingers |
+| 7 | roll | 11.20-12.85 | overhead: he rolls onto his arm |
+| 8 | pinch | 12.85-16.00 | nerve squeezed, signal stops |
+| 9 | release | 16.00-18.55 | weight lifts, signal passes |
+| 10 | tingle | 18.55-19.36 | fingers twitch |
+| 11 | scramble | 19.36-20.90 | sodium channel, scrambled signals |
+| 12 | drop | 20.90-22.45 | water drop, he sits up: watch out |
+| 13 | face | 22.45-25.80 | face droop, slurred speech, weak side |
+| 14 | call | 25.80-28.40 | clock, then dialling 150 |
+| 15 | limp | 28.40-30.80 | both hands hang dead |
+| 16 | nose | 30.80-32.80 | dials 150 with his nose |
+| 17 | send | 32.80-35.34 | forwards the video to the friend who sleeps on his hands |
