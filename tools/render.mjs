@@ -3,7 +3,8 @@ import { chromium } from 'playwright';
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
-const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
+import { fileURLToPath } from 'node:url';
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const types = { '.js': 'text/javascript', '.mjs': 'text/javascript', '.html': 'text/html', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.woff2': 'font/woff2' };
 const server = http.createServer((req, res) => {
   const p = path.join(ROOT, decodeURIComponent(req.url.split('?')[0]));
@@ -14,7 +15,8 @@ const server = http.createServer((req, res) => {
 await new Promise(r => server.listen(0, '127.0.0.1', r));
 const [mode, ...rest] = process.argv.slice(2);
 const rs = process.env.RS || '0.75';
-const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const browser = await chromium.launch(process.env.GPU ? { channel: 'chromium', args: ['--ignore-gpu-blocklist', '--enable-gpu'] }
+  : { args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const page = await browser.newPage({ viewport: { width: 540, height: 960 } });
 page.on('console', m => { if (m.type() === 'error' || m.type() === 'warning') console.log('PAGE', m.text().slice(0, 600)); });
 page.on('pageerror', e => console.log('PAGEERR', e.stack?.slice(0, 900) || e.message));
@@ -34,11 +36,12 @@ if (mode === 'stills') {
   fs.mkdirSync(ROOT + '/build/frames', { recursive: true });
   const [from = 0, to = 2120] = rest.map(Number);
   let s = Date.now();
-  for (let i = from; i < to; i++) {
+  const step = +(process.env.STEP || 1);
+  for (let i = from; i < to; i += step) {
     const f = `${ROOT}/build/frames/${String(i).padStart(5, '0')}.jpg`;
     if (fs.existsSync(f)) continue;
     await save(i / 60, f + '.tmp'); fs.renameSync(f + '.tmp', f);
-    if (i % 30 === 0) console.log('frame', i, ((Date.now() - s) / 1000).toFixed(0) + 's');
+    if (i % 60 === 0) console.log('frame', i, ((Date.now() - s) / 1000).toFixed(0) + 's');
   }
   console.log('DONE', from, to);
 }

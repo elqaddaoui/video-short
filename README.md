@@ -11,8 +11,24 @@ node tools/render.mjs frames 0 2120          # all frames -> build/frames (RS = 
 python3 tools/mix_audio.py                   # voice + effects -> build/mix.wav
 python3 tools/build_html.py                  # MP4 + dist/explainer.html
 ```
-Frames are deterministic by time. The final render used RS=0.72 for the 3D pass (software rendering, no GPU),
-upscaled to 1080x1920; captions are drawn at full resolution.
+Frames are deterministic by time. The shipped `dist/explainer.html` was a time-limited render on a machine
+without a GPU: the file is 1080x1920 at 60 fps, but only 978 of the 2120 frames are unique (the rest repeat),
+and the 3D pass was rendered at 0.4-0.72 scale and upscaled. Captions are full resolution.
+
+| Time (s) | Effective frame rate |
+|---|---|
+| 0.0-4.2 and 17.7-19.8 | 60 |
+| 4.2-12.6 and 19.8-22.1 | 30 |
+| 12.6-17.7 and 22.1-35.3 | 15 |
+
+### Full-quality render (computer with a GPU; needs Node, FFmpeg, Python with numpy)
+```bash
+npm install && npx playwright install chromium
+rm -rf build/frames
+GPU=1 RS=1 node tools/render.mjs frames 0 2120
+python3 tools/mix_audio.py && python3 tools/build_html.py
+```
+The `GPU=1` path has not been tested here (no GPU available). Without it, software rendering is used.
 
 Delete `build/frames` before re-rendering after a code change: existing frames are skipped.
 

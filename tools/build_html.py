@@ -2,9 +2,18 @@
 import base64, html, os, subprocess
 os.makedirs('dist', exist_ok=True)
 MP4 = 'build/video.mp4'
-subprocess.run(['ffmpeg', '-y', '-v', 'error', '-framerate', '60', '-i', 'build/frames/%05d.jpg', '-i', 'build/mix.wav',
+# frames skipped by a STEP render repeat the previous one
+import shutil
+shutil.rmtree('build/seq', ignore_errors=True); os.makedirs('build/seq')
+last = None
+for i in range(2120):
+    f = f'build/frames/{i:05d}.jpg'
+    if os.path.exists(f): last = f
+    assert last, 'no first frame'
+    os.link(last, f'build/seq/{i:05d}.jpg')
+subprocess.run(['ffmpeg', '-y', '-v', 'error', '-framerate', '60', '-i', 'build/seq/%05d.jpg', '-i', 'build/mix.wav',
     '-vf', 'scale=1080:1920:flags=lanczos:in_range=pc:out_range=tv:out_color_matrix=bt709,format=yuv420p',
-    '-c:v', 'libx264', '-preset', 'slow', '-crf', '21', '-maxrate', '9M', '-bufsize', '18M',
+    '-c:v', 'libx264', '-preset', 'faster', '-crf', '21', '-maxrate', '9M', '-bufsize', '18M',
     '-color_range', 'tv', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709',
     '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', MP4], check=True)
 b64 = base64.b64encode(open(MP4, 'rb').read()).decode()
