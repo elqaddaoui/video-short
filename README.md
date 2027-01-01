@@ -38,6 +38,7 @@ The `GPU=1` path has not been tested here (no GPU available). Without it, softwa
 Delete `build/frames` before re-rendering after a code change: existing frames are skipped.
 
 - Editor: `tools/editor.js`, page: `tools/template.html`; effect lists: `tools/mix_variants.py`
+- Moroccan bedroom: `src/room.js`; pyjamas: `src/pyjama.js`
 - Shot code: `src/shots*.js`; captions: `src/captions.js`; engine: `src/engine.js`
 - Transcript and shot list: `docs/transcript_and_shotlist.md`
 - Licences: `CREDITS.md` (note the CC BY-SA 4.0 share-alike condition)
