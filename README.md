@@ -1,15 +1,17 @@
 # video-short: why does your hand go numb? (vertical 3D explainer)
 
 **Deliverable:** `dist/explainer.html` - one self-contained file with the MP4 (1080x1920, 60 fps, H.264) embedded,
-a player and a "Download MP4" button.
+a player, a sound selector and a "Download MP4" button.
+
+Sound choices: A creator hype, B cartoon comedy, C thriller, D no sound (no audio track), plus voice only.
 
 ## Rebuild
 ```bash
 npm install && npx playwright install chromium
 node tools/render.mjs stills 1.3 10.8        # check single frames -> build/stills
 node tools/render.mjs frames 0 2120          # all frames -> build/frames (RS = 3D render scale, default 0.75)
-python3 tools/mix_audio.py                   # voice + effects -> build/mix.wav
-python3 tools/build_html.py                  # MP4 + dist/explainer.html
+python3 tools/mix_variants.py                # three sound designs -> build/mix_*.wav
+python3 tools/build_html.py                  # MP4s + dist/explainer.html (template: tools/template.html)
 ```
 Frames are deterministic by time. The shipped `dist/explainer.html` was a time-limited render on a machine
 without a GPU: the file is 1080x1920 at 60 fps, but only 978 of the 2120 frames are unique (the rest repeat),
@@ -26,7 +28,7 @@ and the 3D pass was rendered at 0.4-0.72 scale and upscaled. Captions are full r
 npm install && npx playwright install chromium
 rm -rf build/frames
 GPU=1 RS=1 node tools/render.mjs frames 0 2120
-python3 tools/mix_audio.py && python3 tools/build_html.py
+python3 tools/mix_variants.py && python3 tools/build_html.py
 ```
 The `GPU=1` path has not been tested here (no GPU available). Without it, software rendering is used.
 

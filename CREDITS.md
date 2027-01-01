@@ -25,28 +25,67 @@ simplified, re-materialled, posed and rendered.
 - Models: painted_wooden_nightstand, alarm_clock_01, potted_plant_04, book_encyclopedia_set_01, lightbulb_01
 - Textures: cotton_jersey, wood_table_001, rough_linen, beige_wall_001
 
-## Sound effects - all CC0, recorded, from Freesound (file = assets/sfx/name_ID.mp3)
-- click_708668.mp3 by Karla_Bezuidenhout - https://freesound.org/people/Karla_Bezuidenhout/sounds/708668/
+## Sound effects - recordings published as CC0 on Freesound (file = assets/sfx/name_ID.mp3)
+Trimmed, pitched, reversed, filtered and echoed for this video.
+- bell_398281.mp3 by FlashTrauma - https://freesound.org/people/FlashTrauma/sounds/398281/
+- bell_685111.mp3 by tonmayster - https://freesound.org/people/tonmayster/sounds/685111/
+- boing_873218.mp3 by CAT-FOX_ALEX - https://freesound.org/people/CAT-FOX_ALEX/sounds/873218/
+- boom_406493.mp3 by Anthousai - https://freesound.org/people/Anthousai/sounds/406493/
+- boom_873432.mp3 by loganzsound - https://freesound.org/people/loganzsound/sounds/873432/
+- breath_888085.mp3 by ewijah - https://freesound.org/people/ewijah/sounds/888085/
+- bubble_217761.mp3 by Reitanna - https://freesound.org/people/Reitanna/sounds/217761/
+- bubble_399334.mp3 by Anthousai - https://freesound.org/people/Anthousai/sounds/399334/
 - cloth_389417.mp3 by RossBell - https://freesound.org/people/RossBell/sounds/389417/
+- cork_708201.mp3 by Kate_is_yellow - https://freesound.org/people/Kate_is_yellow/sounds/708201/
+- creak_118605.mp3 by krb21 - https://freesound.org/people/krb21/sounds/118605/
 - creak_443796.mp3 by cabusta9 - https://freesound.org/people/cabusta9/sounds/443796/
-- creak_444389.mp3 by MootMcnoodles - https://freesound.org/people/MootMcnoodles/sounds/444389/
+- crickets_883298.mp3 by yellowdogcc - https://freesound.org/people/yellowdogcc/sounds/883298/
 - drawer_364106.mp3 by Rudmer_Rotteveel - https://freesound.org/people/Rudmer_Rotteveel/sounds/364106/
 - drip_68330.mp3 by sandome - https://freesound.org/people/sandome/sounds/68330/
 - drip_842164.mp3 by AardsReal - https://freesound.org/people/AardsReal/sounds/842164/
 - glass_506913.mp3 by schoman3 - https://freesound.org/people/schoman3/sounds/506913/
-- stretch_493210.mp3 by Joao_Janz - https://freesound.org/people/Joao_Janz/sounds/493210/
+- heart_213181.mp3 by FenrirFangs - https://freesound.org/people/FenrirFangs/sounds/213181/
+- honk_188039.mp3 by AntumDeluge - https://freesound.org/people/AntumDeluge/sounds/188039/
+- honk_468441.mp3 by Breviceps - https://freesound.org/people/Breviceps/sounds/468441/
+- honk_564697.mp3 by Matislav - https://freesound.org/people/Matislav/sounds/564697/
+- knock_742356.mp3 by NoisyRedFox - https://freesound.org/people/NoisyRedFox/sounds/742356/
+- paper_342541.mp3 by sgrowe - https://freesound.org/people/sgrowe/sounds/342541/
+- paper_676626.mp3 by NearTheAtmoshphere - https://freesound.org/people/NearTheAtmoshphere/sounds/676626/
+- pop_691907.mp3 by hollandm - https://freesound.org/people/hollandm/sounds/691907/
+- punch_483999.mp3 by Joao_Janz - https://freesound.org/people/Joao_Janz/sounds/483999/
+- punch_484020.mp3 by Joao_Janz - https://freesound.org/people/Joao_Janz/sounds/484020/
+- punch_517744.mp3 by danlucaz - https://freesound.org/people/danlucaz/sounds/517744/
+- rattle_556217.mp3 by cookies+policy - https://freesound.org/people/cookies+policy/sounds/556217/
+- register_351304.mp3 by deleted_user_96253 - https://freesound.org/people/deleted_user_96253/sounds/351304/
+- rope_664929.mp3 by vestibule-door - https://freesound.org/people/vestibule-door/sounds/664929/
+- rope_676988.mp3 by NearTheAtmoshphere - https://freesound.org/people/NearTheAtmoshphere/sounds/676988/
+- rope_861827.mp3 by qubodup - https://freesound.org/people/qubodup/sounds/861827/
+- scratch_431780.mp3 by musicvision31 - https://freesound.org/people/musicvision31/sounds/431780/
+- scratch_452711.mp3 by plus-one - https://freesound.org/people/plus-one/sounds/452711/
+- shutter_157812.mp3 by akonze - https://freesound.org/people/akonze/sounds/157812/
+- slam_406197.mp3 by kyles - https://freesound.org/people/kyles/sounds/406197/
+- slam_475313.mp3 by wlabarron - https://freesound.org/people/wlabarron/sounds/475313/
+- slap_596511.mp3 by EugeneEverett - https://freesound.org/people/EugeneEverett/sounds/596511/
+- slide_517633.mp3 by SamuelGremaud - https://freesound.org/people/SamuelGremaud/sounds/517633/
+- splash_846435.mp3 by NikoletB - https://freesound.org/people/NikoletB/sounds/846435/
+- squeak_201285.mp3 by panmaterac - https://freesound.org/people/panmaterac/sounds/201285/
+- squeak_350917.mp3 by csaszi - https://freesound.org/people/csaszi/sounds/350917/
+- squeak_403507.mp3 by LamaMakesMusic - https://freesound.org/people/LamaMakesMusic/sounds/403507/
+- squeak_493912.mp3 by damnsatinist - https://freesound.org/people/damnsatinist/sounds/493912/
+- squish_433839.mp3 by Archos - https://freesound.org/people/Archos/sounds/433839/
+- squish_862078.mp3 by Valerie-Vivegnis - https://freesound.org/people/Valerie-Vivegnis/sounds/862078/
 - stretch_566193.mp3 by njjjjjjjjjjjjjjjjjjjjjjjj - https://freesound.org/people/njjjjjjjjjjjjjjjjjjjjjjjj/sounds/566193/
+- switch_348225.mp3 by tbrook - https://freesound.org/people/tbrook/sounds/348225/
 - tap_533583.mp3 by Saltbearer - https://freesound.org/people/Saltbearer/sounds/533583/
-- thud_388035.mp3 by saturdaysoundguy - https://freesound.org/people/saturdaysoundguy/sounds/388035/
-- thud_872227.mp3 by KoimeMatsuchiya - https://freesound.org/people/KoimeMatsuchiya/sounds/872227/
 - tick_412751.mp3 by blukotek - https://freesound.org/people/blukotek/sounds/412751/
-- whoosh_427823.mp3 by Kinoton - https://freesound.org/people/Kinoton/sounds/427823/
-- whoosh_521052.mp3 by Alex_hears_things - https://freesound.org/people/Alex_hears_things/sounds/521052/
-- whoosh_667419.mp3 by hz37 - https://freesound.org/people/hz37/sounds/667419/
-- whoosh_701104.mp3 by xkeril - https://freesound.org/people/xkeril/sounds/701104/
 - whoosh_742833.mp3 by Sadiquecat - https://freesound.org/people/Sadiquecat/sounds/742833/
-- whoosh_742905.mp3 by Sadiquecat - https://freesound.org/people/Sadiquecat/sounds/742905/
 - whoosh_877976.mp3 by Qvantor - https://freesound.org/people/Qvantor/sounds/877976/
+- whooshbig_237980.mp3 by Paul368 - https://freesound.org/people/Paul368/sounds/237980/
+- whooshbig_523230.mp3 by magnuswaker - https://freesound.org/people/magnuswaker/sounds/523230/
+- whooshbig_855705.mp3 by Sadiquecat - https://freesound.org/people/Sadiquecat/sounds/855705/
+- zap_189630.mp3 by elliott.klein - https://freesound.org/people/elliott.klein/sounds/189630/
+- zap_403252.mp3 by The_Chemical_Workshop - https://freesound.org/people/The_Chemical_Workshop/sounds/403252/
+- zap_861643.mp3 by Robo9418 - https://freesound.org/people/Robo9418/sounds/861643/
 
 ## Software and font
 - Three.js (MIT), Cairo typeface (SIL OFL 1.1), Playwright / Chromium, FFmpeg
