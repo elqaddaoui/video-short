@@ -3,6 +3,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
 import * as BGU from 'three/addons/utils/BufferGeometryUtils.js';
 export { THREE, BGU };
+import { wearPyjama } from './pyjama.js';
 
 export const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 export const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
@@ -136,6 +137,7 @@ export class Human {
       }
       if (o.isBone) this.bones[o.name] = o;
     });
+    wearPyjama(this, kind, A.tex.jersey_n);
     // darken the scalp so no pale skin shows through gaps in the hair cards
     const bg = this.meshes.body.geometry.clone(), bp = bg.attributes.position, col = new Float32Array(bp.count * 3);
     for (let i = 0; i < bp.count; i++) {
@@ -248,12 +250,17 @@ export class Human {
 /* ---------- bedding ---------- */
 export const linen = (color = 0xb9a48c) => phys({ color, roughness: .93, normalMap: A.tex.linen_n, normalScale: new THREE.Vector2(.55, .55), sheen: .5, sheenColor: new THREE.Color(0xc8a47c), sheenRoughness: .7 });
 export class Sheet {
-  constructor(parent, { w = 1.9, d = 2.6, nx = 150, nz = 190, color, center = V(0, 0, .5), wrinkle = .012 } = {}) {
+  constructor(parent, { w = 2.2, d = 2.7, nx = 150, nz = 190, color, center = V(0, 0, .54), wrinkle = .012, hw = .9, zEnd = 1.74 } = {}) {
     const g = new THREE.PlaneGeometry(w, d, nx, nz); g.rotateX(-Math.PI / 2); g.translate(center.x, center.y, center.z);
     this.g = g; this.base = g.attributes.position.array.slice();
     for (let i = 0; i < this.base.length; i += 3) {
-      const x = this.base[i], z = this.base[i + 2];
+      const x = this.base[i] - center.x, z = this.base[i + 2];
       this.base[i + 1] += wrinkle * fbm(x * 4, z * 4, 2) + wrinkle * .9 * Math.pow(1 - Math.abs(noise3(x * 7 + z * 2, z * 2.5, 5)), 4);
+    }
+    for (let i = 0; i < this.base.length; i += 3) {
+      const rx = this.base[i] - center.x, ox = Math.abs(rx) - hw, oz = this.base[i + 2] - zEnd;
+      if (ox > 0) { this.base[i] = center.x + Math.sign(rx) * (hw + .028 * (1 - Math.exp(-ox * 30))); this.base[i + 1] -= ox; }
+      if (oz > 0) { this.base[i + 2] = zEnd + .028 * (1 - Math.exp(-oz * 30)); this.base[i + 1] -= oz; }
     }
     g.attributes.position.array.set(this.base); g.computeVertexNormals();
     this.mesh = mesh(g, linen(color), parent);
@@ -277,7 +284,7 @@ export class Sheet {
   }
 }
 /** duvet: height field draped over the given points between z0 and z1 */
-export function duvet(parent, points, { x0 = -.75, x1 = .75, z0 = .35, z1 = 2.0, color = 0x6e4028, spread = 3, smooth = 14, folds = 1 } = {}) {
+export function duvet(parent, points, { x0 = -.9, x1 = .9, z0 = .35, z1 = 2.0, color = 0x6e4028, spread = 3, smooth = 14, folds = 1, map = null } = {}) {
   const nx = 90, nz = 100, h = new Float32Array((nx + 1) * (nz + 1)).fill(.012);
   const dx = (x1 - x0) / nx, dz = (z1 - z0) / nz;
   for (const q of points) {
@@ -296,16 +303,27 @@ export function duvet(parent, points, { x0 = -.75, x1 = .75, z0 = .35, z1 = 2.0,
     }
     cur = nxt;
   }
+  for (let it = 0; it < 16; it++) {
+    const nxt = cur.slice();
+    for (let j = 1; j < nz; j++) for (let i = 1; i < nx; i++) {
+      const k = j * (nx + 1) + i;
+      nxt[k] = Math.max((cur[k - 1] + cur[k + 1] + cur[k - nx - 1] + cur[k + nx + 1]) / 4, h[k] - .022);
+    }
+    cur = nxt;
+  }
   const g = new THREE.PlaneGeometry(x1 - x0, z1 - z0, nx, nz); g.rotateX(-Math.PI / 2); g.translate((x0 + x1) / 2, 0, (z0 + z1) / 2);
   const p = g.attributes.position;
   for (let k = 0; k < p.count; k++) {
     const x = p.getX(k), z = p.getZ(k);
     const fold = folds * (.016 * fbm(x * 6, z * 3.5, 9) + .02 * Math.pow(1 - Math.abs(noise3(x * 3 + z * 4, z * 2 - x, 4)), 5));
-    const hem = z - z0 < .09 ? .022 * Math.sin((z - z0) / .09 * Math.PI) : 0;
-    p.setY(k, cur[k] + fold + hem);
+    const e = clamp(Math.min(x - x0, x1 - x) / .11), side = e * e * (3 - 2 * e);
+    p.setY(k, Math.max(h[k] > .013 ? h[k] - .022 : 0, .006 + (cur[k] + fold - .006) * side));
   }
   g.computeVertexNormals();
-  const m = mesh(g, linen(color), parent); m.material.side = THREE.DoubleSide; return m;
+  const lip = [];
+  for (let i = 0; i <= nx; i += 3) lip.push(V(p.getX(i), p.getY(i), z0 + .006));
+  mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(lip), 90, .016, 10), linen(0xb9b0a0), parent);
+  const m = mesh(g, linen(map ? 0xffffff : color), parent); m.material.side = THREE.DoubleSide; if (map) { m.material.map = map; m.material.sheen = .2; } return m;
 }
 export function pillow(parent, pos, w = .66, d = .4, h = .13, color = 0xcdbba0, dent = null) {
   let g = new THREE.BoxGeometry(2, 2, 2, 44, 12, 30); g.deleteAttribute('normal'); g.deleteAttribute('uv'); g = BGU.mergeVertices(g);
@@ -313,8 +331,9 @@ export function pillow(parent, pos, w = .66, d = .4, h = .13, color = 0xcdbba0, 
   for (let i = 0; i < p.count; i++) {
     const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
     const edge = Math.pow(Math.max(0, 1 - x * x), .45) * Math.pow(Math.max(0, 1 - z * z), .45);
-    let Y = y * h / 2 * (.14 + .86 * edge) + .008 * fbm(x * 3, z * 3, y * 2);
+    let Y = y * h / 2 * (.3 + .7 * edge) + .008 * fbm(x * 3, z * 3, y * 2);
     const X = x * w / 2 * (1 - .06 * z * z), Z = z * d / 2 * (1 - .09 * x * x);
+    if (h < .2 && y < 0) Y = y * h * (.26 + .08 * edge);
     if (dent && y > 0) Y -= dent * Math.exp(-(X * X / .012 + Z * Z / .012));
     p.setXYZ(i, X, Y, Z); uv[i * 2] = X * 1.6; uv[i * 2 + 1] = (Z + Y) * 1.6;
   }

@@ -15,7 +15,12 @@ simplified, re-materialled, posed and rendered.
 
 ## Characters
 - MakeHuman system assets (bodies, skins, eyes, hair, clothes) - CC0 - http://www.makehumancommunity.org
-  Shirt logo removed and colours changed. Built with the MPFB2 Blender add-on.
+  Built with the MPFB2 Blender add-on. The clothes are reshaped into long-sleeved Moroccan-style pyjamas
+  (src/pyjama.js); their fabric and braid textures are painted by this project's code.
+
+## Made for this project (no third-party images)
+- Moroccan bedroom (src/room.js): cedar bed and headboard, zellige, plaster, arched lattice windows,
+  brass lanterns, rug, blanket, cushions, tea tray. Geometry and textures are generated in code.
 
 ## Molecules
 - Sodium channel: PDB 6AGF, human Nav1.4 (Pan et al., 2018), RCSB Protein Data Bank - CC0

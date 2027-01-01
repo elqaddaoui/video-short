@@ -1,3 +1,4 @@
+import { moroccanRoom, bed, cushion, cushionSet, latticeLight, blanketTex } from './room.js';
 import { THREE, A, V, mesh, std, phys, Human, Sheet, duvet, pillow, wall, prop, linen, newScene, sun, windowLight,
   clamp, lerp, ease, seg, vlerp, fbm, noise3 } from './lib.js';
 
@@ -8,14 +9,20 @@ export function lie(h, z = 1.63, x = 0, y = .12, roll = 0) {
   h.root.quaternion.setFromAxisAngle(V(0, 0, 1), roll).multiply(new THREE.Quaternion().setFromAxisAngle(V(1, 0, 0), -PI / 2));
   h.root.position.set(x, y, z);
 }
+/** the shared room. Lighting: warm lantern key, cool moonlight through the lattice, amber rim, soft sky fill. */
 export function bedroom(o = {}) {
-  const scene = newScene({ envI: o.envI ?? .09, bg: 0x0b0705 });
-  const sheet = new Sheet(scene, { color: o.sheetColor ?? 0x7d6453 });
-  wall(scene, V(0, 1, -1.5), 7, 4, 0x4a3022);
-  const w = windowLight(scene, V(-2.2, 2.3, .3), V(0, 0, .1), o.win ?? 9);
-  sun(scene, V(-1.6, 1.5, .8), 0xffc795, .55, V(0, 0, .2), 1.3);
-  sun(scene, V(1.4, .8, -1.2), 0xff8a45, 1.5, V(0, .1, .2), 1, 0);
-  sun(scene, V(.6, 1.2, 1.6), 0x7f95c0, .22, V(), 1, 0);
+  const bx = o.bedX ?? 0;
+  const scene = newScene({ envI: o.envI ?? .08, bg: 0x070608 });
+  const sheet = new Sheet(scene, { color: o.sheetColor ?? 0xb7ae9f, wrinkle: .0055, center: V(bx, 0, .54) });
+  bed(scene, bx); moroccanRoom(scene);
+  cushion(scene, V(bx + -.6, .17, -.74), .36, .15, cushionSet.red(), .12);
+  cushion(scene, V(bx + .62, .17, -.74), .36, .15, cushionSet.saffron(), -.14);
+  cushion(scene, V(bx + .05, .14, -.78), .3, .12, cushionSet.blue(), 0);
+  const w = latticeLight(scene, V(-2.0, 2.2, .5), V(.05, 0, .15), (o.win ?? 9) * 1.2);
+  sun(scene, V(-1.3, 1.5, .9), 0xffd0a0, .42, V(0, 0, .2), 1.3);   // key
+  sun(scene, V(1.4, .9, -.7), 0xff9048, .7, V(0, .1, .2), 1, 0);  // rim
+  sun(scene, V(.7, 1.1, 1.7), 0x90a8dc, .18, V(), 1, 0);           // fill
+  scene.add(new THREE.HemisphereLight(0x33406a, 0x3a2416, .32));
   return { scene, sheet, window: w };
 }
 const relaxed = (h, s, c = .35) => h.fingers(s, c);
@@ -24,7 +31,7 @@ export const SHOTS_A = {
   /* 1 — a lifeless hand drops beside the sleeper's face; eyes open */
   hook(t0, t1) {
     const { scene, sheet } = bedroom();
-    pillow(scene, V(0, .045, -.03), .62, .42, .14, 0xa89176, .045);
+    pillow(scene, V(0, .028, -.03), .62, .42, .14, 0xd6cdbd, .045);
     const h = new Human('man'); scene.add(h.root);
     const camera = cam(38);
     const hit = .42;
@@ -51,10 +58,10 @@ export const SHOTS_A = {
   /* 2 — the good hand lifts the dead wrist and lets it flop */
   lift(t0, t1) {
     const { scene, sheet } = bedroom();
-    pillow(scene, V(0, .045, -.03), .62, .42, .14, 0xa89176, .045);
+    pillow(scene, V(0, .028, -.03), .62, .42, .14, 0xd6cdbd, .045);
     const h = new Human('man'); scene.add(h.root);
     h.reset(); lie(h, 1.63, 0, .14);
-    duvet(scene, h.points(['body', 'cloth'], 3).filter(p => Math.abs(p.x) < .2), { z0: .78, spread: 7, smooth: 70, folds: .6 });
+    duvet(scene, h.points(['body', 'cloth'], 3).filter(p => Math.abs(p.x) < .2), { z0: .78, spread: 13, smooth: 110, folds: .3, map: blanketTex() });
     const camera = cam(34);
     const rest = V(-.27, .13, .56), up = V(-.1, .44, .5);
     return { scene, camera, frame(t, u) {
@@ -85,9 +92,9 @@ export const SHOTS_A = {
 
   /* 7 — overhead: he rolls onto his side, both arms reaching out, knees drawn up */
   roll(t0, t1) {
-    const { scene, sheet } = bedroom({ win: 7, sheetColor: 0x9c8a7a });
-    pillow(scene, V(0, .04, -.07), .66, .4, .13, 0xf1f1ee, .04);
-    pillow(scene, V(.4, .024, .5), .56, .8, .075, 0xe9e9e6);              // folded duvet under the arms
+    const { scene, sheet } = bedroom({ win: 7, sheetColor: 0x9d9282 });
+    pillow(scene, V(0, .04, -.07), .66, .4, .13, 0xd6cdbd, .04);
+    pillow(scene, V(.4, .024, .5), .56, .8, .075, 0xd6cdbd);              // folded duvet under the arms
     const h = new Human('man'); scene.add(h.root);
     const camera = cam(36);
     const cv = document.createElement('canvas'); cv.width = cv.height = 128; const c = cv.getContext('2d');

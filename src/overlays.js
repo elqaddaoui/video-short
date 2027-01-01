@@ -1,3 +1,4 @@
+import { blanketTex } from './room.js';
 // Physical objects that pass in front of the lens to carry a cut.
 import { THREE, A, V, mesh, std, phys, linen, fbm, noise3, lerp, ease, clamp } from './lib.js';
 const cache = {};
@@ -18,7 +19,7 @@ const make = {
       p.setXYZ(i, x + .09 * Math.sin(y * 3.1) + .04 * fbm(x * 3, y * 3, 1), y, .11 * Math.sin(x * 9 + y * 2.5) + .06 * fbm(x * 5, y * 2, 3));
     }
     g.computeVertexNormals();
-    const m = mesh(g, linen(0x8a654a), o.scene, null, false); m.material.side = THREE.DoubleSide;
+    const m = mesh(g, linen(0x8c857a), o.scene, null, false); m.material.side = THREE.DoubleSide; m.material.map = blanketTex();
     o.set = k => { m.position.set(lerp(-1.55, 1.55, k), 0, .15); m.rotation.z = lerp(.18, -.08, k); };
     return o;
   },

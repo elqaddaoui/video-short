@@ -1,12 +1,13 @@
 // Tingling hand, bedside, stroke signs, emergency call and the closing joke.
 import { THREE, A, V, mesh, std, phys, Human, Sheet, duvet, pillow, wall, prop, linen, newScene, sun, windowLight,
   clamp, lerp, ease, seg, vlerp, fbm, noise3 } from './lib.js';
+import { blanketTex, tableWall, teaTable, lantern } from './room.js';
 import { PI, cam, look, lie, bedroom } from './shots_bed.js';
 
 /* ---------- helpers ---------- */
 /** seated on the mattress, pelvis at (x, .1, z) */
 function sit(h, x, z, ry = 0) {
-  h.reset(); h.root.rotation.set(0, ry, 0); h.root.position.set(x, -.84, z);
+  h.reset(); h.root.rotation.set(0, ry, 0); h.root.position.set(x, -.92, z);
   const f = h.dir(0, 0, 1), side = h.dir(1, 0, 0);
   for (const [s, k] of [['l', 1], ['r', -1]]) {
     const hip = h.wp('thigh_' + s);
@@ -106,17 +107,17 @@ export const SHOTS_C = {
 
   /* 12 — "watch out": a drop rings the glass, he sits up and looks */
   drop(t0, t1) {
-    const { scene, sheet } = bedroom({ win: 7 });
+    const { scene, sheet } = bedroom({ win: 7, bedX: -.72 });
     const stand = prop('nightstand', scene, V(.52, -.5, .5), 1, 0);
     const glass = waterGlass(scene, V(.45, .116, .66));
     const h = new Human('man'); scene.add(h.root);
     nightGlow(scene, V(.8, .5, .9), .35);
-    sit(h, -.12, -.15, .12);
-    duvet(scene, h.points(['body', 'cloth'], 3).filter(p => p.y < .3 && p.z > .02), { z0: -.02, x0: -.8, x1: .28, z1: 1.3, spread: 7, smooth: 70, folds: .6 });
+    sit(h, -.3, -.15, .12);
+    duvet(scene, h.points(['body', 'cloth'], 1).filter(p => p.y < .3 && p.z > .02), { z0: -.02, x0: -1.56, x1: .14, z1: 1.3, spread: 13, smooth: 110, folds: .3, map: blanketTex() });
     const cool = sun(scene, V(1.5, 1.2, .8), 0x86a8d8, 0, V(), 1, 0);
     const camera = cam(32);
     return { scene, camera, frame(t) {
-      sit(h, -.12, -.15, .12);
+      sit(h, -.3, -.15, .12);
       const up = seg(t, 21.5, 22.1);
       h.spine(lerp(.12, .02, up)); h.head(lerp(.45, .0, up), lerp(-.2, .12, up)); h.morph('eyesWide', .7 * up); h.morph('browsUp', .5 * up); h.morph('browsWorry', .5 * up);
       for (const s of ['l', 'r']) { reach(h, s, .06, -.46, .2); h.fingers(s, .4); }
@@ -125,7 +126,7 @@ export const SHOTS_C = {
       const rack = seg(t, 21.55, 22.0), k = seg(t, t0 - .25, t1 + .3);
       const face = h.facePoint();
       const pos = vlerp(V(.62, .42, 1.34), V(.56, .48, 1.42), k);
-      look(camera, pos, vlerp(V(.38, .22, .62), V(.14, .36, .25), rack));
+      look(camera, pos, vlerp(V(.38, .22, .62), V(.02, .36, .25), rack));
       return { focus: camera.position.distanceTo(vlerp(V(.45, .19, .66), face, rack)), aper: 1.0, exposure: 1.05, tint: [lerp(1, .93, rack), 1, lerp(1, 1.1, rack)] };
     } };
   },
@@ -133,10 +134,10 @@ export const SHOTS_C = {
   /* 13 — stroke signs: mouth droops, speech is heavy, one side goes weak */
   face(t0, t1) {
     const { scene } = bedroom({ win: 6 });
-    pillow(scene, V(-.2, .25, -.55), .7, .3, .42, 0x8a7460).rotation.x = -.15;
+    pillow(scene, V(-.2, .25, -.55), .7, .3, .42, 0xd6cdbd).rotation.x = -.15;
     const h = new Human('man'); scene.add(h.root);
     sit(h, 0, -.15);
-    duvet(scene, [...h.points(['body', 'cloth'], 3).filter(p => p.y < .3 && p.z > -.08), ...Array.from({ length: 90 }, (_, i) => V(-.22 + (i % 10) * .049, .17, -.1 + Math.floor(i / 10) * .04))], { z0: -.13, z1: 1.3, spread: 7, smooth: 70, folds: .6 });
+    duvet(scene, [...h.points(['body', 'cloth'], 3).filter(p => p.y < .3 && p.z > -.08), ...Array.from({ length: 90 }, (_, i) => V(-.22 + (i % 10) * .049, .17, -.1 + Math.floor(i / 10) * .04))], { z0: -.13, z1: 1.3, spread: 13, smooth: 110, folds: .3, map: blanketTex() });
     sun(scene, V(-.8, 1.1, 1.6), 0xffd8b4, .75, V(0, .6, 0), 1, 0);
     sun(scene, V(1.6, .9, .4), 0x86a0d0, .5, V(), 1, 0);
     const camera = cam(28);
@@ -166,12 +167,12 @@ export const SHOTS_C = {
   /* 14 — minutes pass: the clock, then 1-5-0 */
   call(t0, t1) {
     const scene = newScene({ envI: .16 });
-    const wood = phys({ map: A.tex.wood, normalMap: A.tex.wood_n, roughnessMap: A.tex.wood_r, color: 0x7a5036, clearcoat: .25 });
-    const top = mesh(new THREE.PlaneGeometry(3, 3), wood, scene); top.rotation.x = -PI / 2;
-    wall(scene, V(0, .5, -1.1), 5, 3, 0x452c1f);
+    teaTable(scene, .03, .03);
+    tableWall(scene, V(0, 0, -1.1), 0);
+    lantern(scene, V(.2, .14, -.72), 1.25, .22);
     windowLight(scene, V(-1.2, 1.5, .4), V(0, 0, -.1), 7);
     sun(scene, V(-.8, 1.3, .6), 0xffcf9c, .7, V(), .6);
-    sun(scene, V(.9, .5, -1), 0xff8a40, 1.8, V(), 1, 0);
+    sun(scene, V(.9, .5, -1), 0xff8a40, .8, V(), 1, 0);
     const clock = prop('clock', scene, V(-.075, .067, -.2), 1.15, .22);
     const hands = {}; clock.traverse(o => { if (/hand/.test(o.name)) hands[o.name] = { o, q: o.quaternion.clone() };
       if (o.isMesh && /glass/i.test(o.material.name)) o.visible = false; });
@@ -212,12 +213,12 @@ export const SHOTS_C = {
   /* 15 — "oh, I forgot": both hands are dead */
   limp(t0, t1) {
     const { scene } = bedroom({ win: 8 });
-    pillow(scene, V(-.2, .25, -.55), .7, .3, .42, 0x8a7460).rotation.x = -.15;
+    pillow(scene, V(-.2, .25, -.55), .7, .3, .42, 0xd6cdbd).rotation.x = -.15;
     const h = new Human('man'); scene.add(h.root);
     sit(h, 0, -.15);
-    duvet(scene, h.points(['body', 'cloth'], 3).filter(p => p.y < .3 && p.z > .04), { z0: .02, z1: 1.3, spread: 7, smooth: 70, folds: .6 });
+    duvet(scene, h.points(['body', 'cloth'], 3).filter(p => p.y < .3 && p.z > .04), { z0: .02, z1: 1.3, spread: 13, smooth: 110, folds: .3, map: blanketTex() });
     sun(scene, V(-.8, 1.1, 1.6), 0xffd8b4, .7, V(0, .6, 0), 1, 0);
-    const camera = cam(32);
+    const camera = cam(44);
     return { scene, camera, frame(t) {
       sit(h, 0, -.15);
       const L = seg(t, 29.25, 29.65), R = seg(t, 29.8, 30.15), out = seg(t, t1 - .2, t1 + .2);
@@ -231,7 +232,7 @@ export const SHOTS_C = {
         h.hand(s, V((s === 'l' ? .1 : -.1), -1, .25), V((s === 'l' ? -1 : 1), 0, .5)); h.fingers(s, .22);
       }
       const k = seg(t, t0 - .25, t1 + .25);
-      look(camera, vlerp(V(-.3, .72, 1.75), V(.08, .7, 1.55), k), V(0, .4, -.02));
+      look(camera, vlerp(V(-.42, .86, 2.05), V(.06, .76, 1.7), k), V(0, .42, -.1));
       return { focus: camera.position.distanceTo(V(0, .5, .05)), aper: .55, exposure: 1.05 };
     } };
   },
@@ -239,12 +240,12 @@ export const SHOTS_C = {
   /* 16 — dialling 150 with the nose */
   nose(t0, t1) {
     const scene = newScene({ envI: .17 });
-    const wood = phys({ map: A.tex.wood, normalMap: A.tex.wood_n, roughnessMap: A.tex.wood_r, color: 0x7a5036, clearcoat: .25 });
-    const top = mesh(new THREE.PlaneGeometry(3, 3), wood, scene); top.rotation.x = -PI / 2;
-    wall(scene, V(-1.1, .5, 0), 5, 3, 0x452c1f).rotation.y = PI / 2;
+    teaTable(scene, 0, 0);
+    tableWall(scene, V(-1.1, 0, 0), PI / 2);
+    lantern(scene, V(-.75, .14, -.22), 1.2, .25);
     windowLight(scene, V(.9, 1.3, -1), V(0, .05, 0), 8);
     sun(scene, V(1.1, 1.0, .7), 0xffd0a0, .85, V(), .7);
-    sun(scene, V(-.6, .7, -1), 0xff8a40, 1.8, V(), 1, 0);
+    sun(scene, V(-.6, .7, -1), 0xff8a40, .8, V(), 1, 0);
     nightGlow(scene, V(.5, .25, .4), .25);
     const phone = makePhone(); scene.add(phone); phone.position.set(0, .012, 0); phone.rotation.set(-PI / 2, 0, 0);
     const h = new Human('man'); scene.add(h.root);
@@ -274,7 +275,7 @@ export const SHOTS_C = {
   send(t0, t1) {
     const { scene, sheet } = bedroom({ win: 7 });
     const friend = new Human('friend'); scene.add(friend.root);
-    pillow(scene, V(.08, .05, -.03), .6, .42, .15, 0xb8a084, .04);
+    pillow(scene, V(.08, .05, -.03), .6, .42, .15, 0xd6cdbd, .04);
     const sleep = t => {
       const wake = seg(t, 34.72, 34.9);
       friend.reset(); lie(friend, 1.62, 0, .19, -1.3);
@@ -285,7 +286,7 @@ export const SHOTS_C = {
     };
     sleep(0);
     sheet.press(friend.points(['body', 'cloth'], 2).map(p => V(p.x, p.y - .02, p.z)), .06, .75);
-    duvet(scene, friend.points(['body', 'cloth'], 3).filter(p => p.z > .2), { z0: .3, z1: 1.7, x0: -.7, x1: .7, spread: 7, smooth: 70, folds: .6 });
+    duvet(scene, friend.points(['body', 'cloth'], 3).filter(p => p.z > .2), { z0: .3, z1: 1.7, spread: 13, smooth: 110, folds: .3, map: blanketTex() });
     const face = friend.facePoint(), front = friend.head_front();
     // warm key on the face, cool moon rim behind
     const key = new THREE.PointLight(0xffc08a, .55, 2.5, 1.6); key.position.copy(face).add(V(.45, .35, .2)); scene.add(key);
