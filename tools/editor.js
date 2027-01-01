@@ -163,7 +163,9 @@ async function rebuild() {
       if (want !== version) continue;
       const t = v.currentTime, playing = !v.paused, old = url;
       url = URL.createObjectURL(blob);
-      v.src = url; v.addEventListener('loadedmetadata', () => { v.currentTime = t; if (playing) v.play(); }, { once: true });
+      v.src = url;
+      await new Promise(done => { for (const e of ['loadedmetadata', 'error']) v.addEventListener(e, done, { once: true }); setTimeout(done, 4000); });
+      v.currentTime = t; if (playing) v.play().catch(() => {});
       if (old) URL.revokeObjectURL(old);
       dl.href = url; dl.download = `hand-numbness-${S.preset}${hasSection() ? '-' + S.section : ''}.mp4`; dl.removeAttribute('aria-disabled');
       built = want; window.builtVersion = want; status('Ready. The player and the download are the same file.');
@@ -184,7 +186,7 @@ function audition(c) {
 let stopAt = null;
 async function playRange(a, b) {
   while (built !== version) await new Promise(r => setTimeout(r, 100));
-  stopAt = b; v.currentTime = a; v.play();
+  stopAt = b; v.currentTime = a; v.play().catch(() => {});
 }
 
 /* ---------- timeline ---------- */

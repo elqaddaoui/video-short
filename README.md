@@ -11,7 +11,8 @@ In the page:
   delete, undo, reset; one slider for all effects and one for the voice
 - "Save timeline" / "Load timeline" keep your edits as a small JSON file
 
-Editing needs a recent Chrome, Edge, Firefox or Safari (Web Audio; AAC encoding falls back to a bundled encoder).
+Use a recent desktop Chrome or Edge. Tested only in headless Chromium (which used the bundled AAC encoder and
+cannot play H.264, so in-page playback is untested); Firefox, Safari and phones have not been tried.
 
 ## Rebuild
 ```bash
