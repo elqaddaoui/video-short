@@ -101,5 +101,7 @@ Trimmed, pitched, reversed, filtered and echoed for this video.
 - zap_861643.mp3 by Robo9418 - https://freesound.org/people/Robo9418/sounds/861643/
 
 ## Software and font
+- Mediabunny 1.66.8 by Vanilagy and contributors (MPL-2.0), https://github.com/Vanilagy/mediabunny - muxes the MP4 inside the HTML page
+- @mediabunny/aac-encoder 1.66.8 (MPL-2.0; contains a WebAssembly build of FFmpeg's AAC encoder, LGPL-2.1+) - used only if the browser cannot encode AAC
 - Three.js (MIT), Cairo typeface (SIL OFL 1.1), Playwright / Chromium, FFmpeg
 - Voiceover: supplied by the client

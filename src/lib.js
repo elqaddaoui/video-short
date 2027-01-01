@@ -277,18 +277,18 @@ export class Sheet {
   }
 }
 /** duvet: height field draped over the given points between z0 and z1 */
-export function duvet(parent, points, { x0 = -.75, x1 = .75, z0 = .35, z1 = 2.0, color = 0x6e4028 } = {}) {
+export function duvet(parent, points, { x0 = -.75, x1 = .75, z0 = .35, z1 = 2.0, color = 0x6e4028, spread = 3, smooth = 14, folds = 1 } = {}) {
   const nx = 90, nz = 100, h = new Float32Array((nx + 1) * (nz + 1)).fill(.012);
   const dx = (x1 - x0) / nx, dz = (z1 - z0) / nz;
   for (const q of points) {
     const i = Math.round((q.x - x0) / dx), j = Math.round((q.z - z0) / dz);
-    for (let a = -3; a <= 3; a++) for (let b = -3; b <= 3; b++) {
+    for (let a = -spread; a <= spread; a++) for (let b = -spread; b <= spread; b++) {
       const I = i + a, J = j + b; if (I < 0 || J < 0 || I > nx || J > nz) continue;
-      const k = J * (nx + 1) + I; h[k] = Math.max(h[k], q.y + .022 - Math.hypot(a * dx, b * dz) * .25);
+      const k = J * (nx + 1) + I; h[k] = Math.max(h[k], q.y + .022 - Math.hypot(a * dx, b * dz) * (spread > 3 ? .42 * Math.hypot(a, b) / spread : .25));
     }
   }
   let cur = h;
-  for (let it = 0; it < 14; it++) {
+  for (let it = 0; it < smooth; it++) {
     const nxt = cur.slice();
     for (let j = 1; j < nz; j++) for (let i = 1; i < nx; i++) {
       const k = j * (nx + 1) + i, avg = (cur[k - 1] + cur[k + 1] + cur[k - nx - 1] + cur[k + nx + 1]) / 4;
@@ -300,7 +300,7 @@ export function duvet(parent, points, { x0 = -.75, x1 = .75, z0 = .35, z1 = 2.0,
   const p = g.attributes.position;
   for (let k = 0; k < p.count; k++) {
     const x = p.getX(k), z = p.getZ(k);
-    const fold = .016 * fbm(x * 6, z * 3.5, 9) + .02 * Math.pow(1 - Math.abs(noise3(x * 3 + z * 4, z * 2 - x, 4)), 5);
+    const fold = folds * (.016 * fbm(x * 6, z * 3.5, 9) + .02 * Math.pow(1 - Math.abs(noise3(x * 3 + z * 4, z * 2 - x, 4)), 5));
     const hem = z - z0 < .09 ? .022 * Math.sin((z - z0) / .09 * Math.PI) : 0;
     p.setY(k, cur[k] + fold + hem);
   }

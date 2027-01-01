@@ -24,5 +24,9 @@
     "@fontsource/cairo": "^6.0.0",
     "playwright": "1.49",
     "three": "^0.170.0"
+  },
+  "devDependencies": {
+    "@mediabunny/aac-encoder": "^1.66.8",
+    "mediabunny": "^1.66.8"
   }
 }

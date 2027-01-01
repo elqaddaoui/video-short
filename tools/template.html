@@ -1,49 +1,85 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>علاش كتنمّل اليد؟ — choose your sound</title>
+<title>علاش كتنمّل اليد؟ — video and sound editor</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#0d0806;color:#f3e6d8;font:15px/1.45 system-ui,sans-serif;display:flex;justify-content:center;padding:20px}
-main{display:flex;flex-wrap:wrap;gap:24px;justify-content:center;align-items:flex-start;max-width:900px}
-video{width:min(92vw,calc(86vh*9/16));aspect-ratio:9/16;background:#000;border-radius:14px}
-section{width:min(92vw,340px);display:flex;flex-direction:column;gap:10px}
-h1{font-size:18px;margin:0 0 4px}
-label{display:block;border:1px solid #4a3326;border-radius:12px;padding:10px 12px;cursor:pointer}
-label:has(input:checked){border-color:#e79a52;background:#2a1a10}
-label:has(input:focus-visible){outline:2px solid #7fb2ff}
-label input{accent-color:#e79a52;margin-right:8px}
-label span{display:block;color:#b9a391;font-size:13px;margin-left:24px}
-a.btn{background:#e79a52;color:#1b0f08;font-weight:700;text-align:center;text-decoration:none;padding:13px;border-radius:999px}
+body{margin:0;background:#0d0806;color:#f3e6d8;font:14px/1.45 system-ui,sans-serif;padding:16px}
+main{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:auto 1fr;gap:18px}
+video{width:min(88vw,calc(76vh*9/16));aspect-ratio:9/16;background:#000;border-radius:14px;display:block}
+.side{min-width:0;display:flex;flex-direction:column;gap:10px}
+.full{grid-column:1/-1;min-width:0}
+@media(max-width:760px){main{grid-template-columns:1fr}video{margin:0 auto}}
+h2{font-size:15px;margin:0 0 6px}
+fieldset{border:0;margin:0;padding:0;min-width:0}
+fieldset:disabled{opacity:.4}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px}
+.row{display:flex;gap:4px}
+label:has(input[type=radio]){flex:1;display:block;border:1px solid #4a3326;border-radius:10px;padding:6px 10px;cursor:pointer}
+label:has(input[type=radio]:checked){border-color:#e79a52;background:#2a1a10}
+input[type=radio]{accent-color:#e79a52;margin:0 7px 0 0}
+label span{display:block;color:#b9a391;font-size:12px;margin-left:21px}
+button,select,input[type=number]{background:#221610;color:#f3e6d8;border:1px solid #5a3f2d;border-radius:8px;padding:6px 10px;font:inherit}
+button{cursor:pointer}
+button:disabled,select:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:2px solid #7fb2ff;outline-offset:1px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.sl{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sl input{flex:1;min-width:120px;accent-color:#e79a52}
+.sl output{width:62px;font-variant-numeric:tabular-nums;color:#b9a391}
+a.btn{display:block;background:#e79a52;color:#1b0f08;font-weight:700;text-align:center;text-decoration:none;padding:12px;border-radius:999px}
+a.btn[aria-disabled]{opacity:.45;pointer-events:none}
+#status{color:#b9a391;font-size:13px;margin:0}
+#status.bad{color:#ff8a70}
+#scroll{overflow-x:auto;border:1px solid #4a3326;border-radius:10px;background:#160e0a}
+canvas{display:block;touch-action:pan-y;cursor:pointer}
+#insp{border:1px solid #5a3f2d;border-radius:10px;padding:10px;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px 18px}
+#insp[hidden]{display:none}
+#hint{color:#b9a391}
 details pre{white-space:pre-wrap;word-break:break-word;font-size:12px;color:#cbb8a6}
 </style></head><body>
 <main>
 <video id="v" controls playsinline preload="auto"></video>
-<section>
-<h1>Choose the sound</h1>
-<div id="list" role="radiogroup"></div>
-<a class="btn" id="d">Download MP4</a>
-<details><summary>Credits and licences</summary><pre dir="ltr">__CREDITS__</pre></details>
+<div class="side">
+  <a class="btn" id="d" aria-disabled="true">Download MP4</a>
+  <p id="status" role="status">Loading…</p>
+  <div><h2>Sound style for the whole video</h2><div id="presets" class="grid"></div></div>
+  <fieldset id="secbox"><h2>Warning part, 0:21 to 0:26: pick one of six</h2><div id="sections" class="grid"></div></fieldset>
+  <div class="sl"><span>All effects volume</span><input id="fx" type="range" min="-24" max="12" step="1" aria-label="All effects volume"><output id="o_fx"></output></div>
+  <div class="sl"><span>Voice volume</span><input id="voice" type="range" min="-12" max="6" step="1" aria-label="Voice volume"><output id="o_voice"></output></div>
+</div>
+<section class="full">
+  <h2>Sound timeline</h2>
+  <div class="bar">
+    <select id="addName" aria-label="Sound to add"></select>
+    <button id="add" type="button">Add at playhead</button>
+    <button id="undo" type="button">Undo</button>
+    <button id="reset" type="button">Reset all edits</button>
+    <button id="save" type="button">Save timeline</button>
+    <button id="load" type="button">Load timeline</button>
+    <input id="file" type="file" accept=".json" hidden>
+    <label>Zoom <select id="zoom"><option value="1">fit</option><option value="2" selected>2×</option><option value="4">4×</option><option value="8">8×</option></select></label>
+  </div>
+  <div id="scroll"><canvas id="tl" aria-label="Sound effects timeline"></canvas></div>
+  <p id="hint">Click a block to edit or delete it. Drag it to move it. Click an empty spot to move the playhead. Red blocks belong to the warning part.</p>
+  <div id="insp" hidden>
+    <div class="sl"><span>Sound</span><select id="e_n" aria-label="Sound"></select></div>
+    <div class="sl"><span>Starts at (seconds)</span><input id="e_t" type="number" min="0" max="35.3" step="0.05" aria-label="Start time"></div>
+    <div class="sl"><span>Volume</span><input id="e_db" type="range" min="-40" max="0" step="0.5" aria-label="Volume of this effect"><output id="o_db"></output></div>
+    <div class="sl"><span>Speed / pitch</span><input id="e_r" type="range" min="0.4" max="2" step="0.05" aria-label="Speed"><output id="o_r"></output></div>
+    <div class="sl"><span>Length</span><input id="e_d" type="range" min="0.1" step="0.05" aria-label="Length"><output id="o_d"></output></div>
+    <div class="bar" style="margin:0">
+      <button id="e_play" type="button">▶ Sound alone</button>
+      <button id="e_ctx" type="button">▶ In the video</button>
+      <button id="e_dup" type="button">Duplicate</button>
+      <button id="e_del" type="button">Delete</button>
+    </div>
+  </div>
+  <details><summary>Credits and licences</summary><pre dir="ltr">__CREDITS__</pre></details>
 </section>
 </main>
 <script type="text/plain" id="b">__BLOB__</script>
-<script>
-const PACKS=__PACKS__;
-const bytes=t=>{const s=atob(t),a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i);return a};
-const shared=bytes(document.getElementById('b').textContent), urls={};
-const v=document.getElementById('v'), d=document.getElementById('d'), list=document.getElementById('list');
-function url(p){
-  if(!urls[p.key]){const own=bytes(p.lit);urls[p.key]=URL.createObjectURL(new Blob(p.seg.map(([s,o,n])=>(s?own:shared).subarray(o,o+n)),{type:'video/mp4'}))}
-  return urls[p.key];
-}
-function pick(p){
-  const t=v.currentTime, playing=!v.paused;
-  v.src=d.href=url(p); d.download='hand-numbness-'+p.key+'.mp4'; d.textContent='Download MP4 — '+p.label;
-  v.addEventListener('loadedmetadata',()=>{v.currentTime=t;if(playing)v.play()},{once:true});
-}
-for(const [i,p] of PACKS.entries()){
-  const l=document.createElement('label'), r=document.createElement('input'), s=document.createElement('span');
-  r.type='radio'; r.name='snd'; r.value=p.key; r.checked=!i; r.onchange=()=>pick(p); s.textContent=p.desc;
-  l.append(r,p.label,s); list.append(l);
-}
-pick(PACKS[0]);
-</script></body></html>
+<script>__MEDIABUNNY__</script>
+<script>__AAC__</script>
+<script>const DATA=__DATA__;</script>
+<script>__EDITOR__</script>
+</body></html>

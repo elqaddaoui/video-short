@@ -57,6 +57,8 @@ void main(){
   col=mix(vec3(l),col,sat);
   col=pow(col,vec3(1./2.2));
   col=mix(col, col*col*(3.-2.*col), .18);
+  float lm=dot(col,vec3(.299,.587,.114));
+  col*=mix(vec3(.9,.98,1.12), vec3(1.035,1.,.95), smoothstep(.08,.62,lm));
   vec2 d=v-.5; col*=1.-.55*smoothstep(.28,.78,length(d*vec2(1.05,.9)));
   gl_FragColor=vec4(col,1.);
 }`, U({ tC: null, tB: null, tD: null, near: .01, far: 50, focus: 1, aper: 0, exposure: 1, sat: 1, tint: new THREE.Vector3(1, 1, 1) }));

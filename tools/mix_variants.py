@@ -1,5 +1,6 @@
-"""Three sound designs built only from CC0 recordings (trimmed, pitched, reversed, filtered). No music, no synthesis."""
-import subprocess, wave, shutil, os, json, glob, numpy as np
+"""Sound designs built only from CC0 recordings (trimmed, pitched, reversed, filtered). No music, no synthesis.
+Writes reference mixes to build/ and the cue data + trimmed clips that the HTML editor mixes in the browser."""
+import subprocess, shutil, os, json, base64, numpy as np
 SR, N = 48000, int(round(2120 / 60 * 48000))
 USED, CACHE = set(), {}
 
@@ -189,7 +190,77 @@ HYPE = foley() + [c for c in HYPE[len(foley()):] if not any(a <= c[0] < b for a,
     H(33.98, 'whooshbig_855705', .06, .6, -13, 1.3), *BOOM(34.74, -8), H(34.95, 'bell_685111', .80, .38, -15),
 ]
 
-VARIANTS = {'hype': HYPE, 'comedy': COMEDY, 'thriller': THRILLER}
+# ---------- the stroke-warning section (0:21-0:26): six ideas to choose from ----------
+# on screen: "watch your head" 21.2, mouth droops 22.86, speech slurs 23.75, one side goes weak 24.86
+SEC = (21.0, 25.8)
+def beat(t, db, lp=900): return H(t, 'heart_213181', 1.06, .62, db, lp=lp)
+def tick(t, db=-11, r=1.0): return H(t, 'tick_412751', .25, .22, db, r)
+SECTION = [
+    ('heart', '1 · Heartbeat', 'Only a heart and a breath, getting louder', [
+        H(21.25, 'breath_888085', .10, .6, -13), *[beat(t, d) for t, d in ((21.75, -13), (22.35, -12), (22.88, -8), (23.35, -11), (23.78, -7), (24.25, -10), (24.86, -5), (25.35, -9))],
+        H(25.45, 'breath_888085', .10, .6, -15, .8),
+    ]),
+    ('clock', '2 · Race against time', 'A real clock ticking faster, one bell per warning sign', [
+        *[tick(t, -12) for t in (21.25, 21.75, 22.25)], *[tick(t, -11) for t in (22.86, 23.2, 23.54)],
+        *[tick(t, -10, 1.05) for t in (23.88, 24.12, 24.36, 24.6)], *[tick(t, -9, 1.1) for t in (24.86, 25.02, 25.18, 25.34, 25.5, 25.66)],
+        *[H(t, 'bell_398281', 0, .85, d, r) for t, d, r in ((22.86, -15, .75), (23.76, -14, .67), (24.86, -11, .56))],
+    ]),
+    ('inside', '3 · Inside the head', 'Muffled underwater pressure, slow pulse, echoing drops', [
+        H(21.2, 'underwater_865358', .7, 2.4, -16, .6, 1200), H(23.3, 'underwater_865358', .7, 1.4, -15, .52, 900),
+        *[H(t, 'uwheart_688735', 0, .45, d, .85, 600) for t, d in ((21.5, -11), (22.3, -10), (23.15, -9), (24.05, -8), (24.5, -7), (25.35, -8))],
+        *[H(t, 'drip_842164', .43, .28, -9, r, echo=.5) for t, r in ((22.86, 1.0), (23.76, .8), (24.86, .6))],
+    ]),
+    ('short', '4 · Short circuit', 'The brain losing power: sparks, a sagging hum, switch off', [
+        H(21.25, 'buzz_648726', 3.0, 1.55, -19), H(22.86, 'spark_643861', 0, .38, -8, .85), H(22.9, 'buzz_648726', 3.0, .9, -18, .78),
+        H(23.75, 'zap_403252', 1.65, .7, -12, .75, 5200), H(23.8, 'buzz_648726', 3.0, 1.0, -18, .6),
+        H(24.86, 'spark_643861', 0, .4, -7, .6), H(24.87, 'switch_348225', 0, .3, -7, .55), H(24.9, 'buzz_648726', 3.0, .75, -20, .42),
+        H(25.58, 'switch_348225', 0, .3, -10, 1.2),
+    ]),
+    ('knock', '5 · Count the signs', 'One knock, two knocks, three knocks: easy to remember', [
+        H(21.23, 'glass_506913', 0, .45, -15), H(22.86, 'knock_742356', .03, .2, -6, .9),
+        *[H(t, 'knock_742356', .03, .2, -6, .9) for t in (23.72, 23.92)], *[H(t, 'knock_742356', .03, .2, -5, .85) for t in (24.72, 24.92, 25.12)],
+        H(25.4, 'boom_406493', 0, 1.0, -12, .6, 700),
+    ]),
+    ('body', '6 · What you see', 'Natural sounds of each sign: pull, mumble, arm dropping', [
+        H(21.23, 'glass_506913', 0, .45, -15), H(21.52, 'cloth_389417', 7.08, .6, -17),
+        H(22.80, 'stretch_566193', 3.33, .75, -9, .65), H(23.72, 'breath_888085', .10, .6, -8, .55, 1500), H(24.2, 'breath_888085', .10, .6, -11, .48, 1200),
+        H(24.70, 'cloth_389417', 4.56, .5, -10, .8), H(24.88, 'punch_483999', .05, .45, -8, .6, 1200), H(25.3, 'creak_443796', .40, .6, -17, .8),
+    ]),
+]
+# level the six so that switching between them compares the idea, not the loudness
+LIFT = {'clock': 5, 'short': 3, 'knock': 3, 'body': 3}
+SECTION = [(k, l, x, [(*c[:4], min(-3, c[4] + LIFT.get(k, 0)), *c[5:]) for c in cs]) for k, l, x, cs in SECTION]
+PACKS = [('hype', 'A · Creator hype', 'Impacts, big whooshes, cash register, record scratch', HYPE),
+         ('comedy', 'B · Cartoon comedy', 'Rubber duck, slide whistle, boings, crickets', COMEDY),
+         ('thriller', 'C · Thriller', 'Heartbeat, metal hits, reverse risers, electric sparks', THRILLER)]
+outside = lambda cues: sorted((c for c in cues if not SEC[0] <= c[0] < SEC[1]), key=lambda c: c[0])
+VARIANTS = {k: outside(c) + SECTION[0][3] for k, _, _, c in PACKS}
+VARIANTS.update({'section_' + k: c for k, _, _, c in SECTION})
+
+def flac(*src):
+    subprocess.run(['ffmpeg', '-y', '-v', 'error', *src, '-ac', '1', '-ar', str(SR), '-sample_fmt', 's16', 'build/clip.flac'], check=True)
+    return open('build/clip.flac', 'rb').read()
+
+def editor_data():
+    """Cue lists as plain objects plus each recording cut down to the part that is used."""
+    def obj(c):
+        t, n, s, d, db, rate, lp, rev, end, echo = c
+        if n.startswith('zap_'): lp, db = lp or 5200, db - 3
+        return dict(t=round(t, 3), n=n, s=s, d=d, db=db, r=round(rate, 3), lp=lp, rev=int(rev), end=int(end), echo=echo)
+    packs = [dict(key=k, label=l, desc=x, cues=[obj(c) for c in outside(cs)]) for k, l, x, cs in PACKS]
+    section = [dict(key=k, label=l, desc=x, cues=[obj(c) for c in cs]) for k, l, x, cs in SECTION]
+    every = [c for g in packs + section for c in g['cues']]
+    lib = {}
+    for n in sorted({c['n'] for c in every}):
+        mine = [c for c in every if c['n'] == n]
+        lo, hi = min(c['s'] for c in mine), max(c['s'] + c['d'] for c in mine) + .08
+        b = flac('-ss', str(lo), '-t', str(hi - lo), '-i', f'assets/sfx/{n}.mp3')
+        first = dict(mine[0]); first['s'] = round(first['s'] - lo, 3)
+        lib[n] = dict(data=base64.b64encode(b).decode(), use={k: first[k] for k in ('s', 'd', 'db', 'r', 'lp')})
+        for c in mine: c['s'] = round(c['s'] - lo, 3)
+    voice = flac('-i', 'assets/audio/voiceover.wav')
+    json.dump(dict(packs=packs, section=section, lib=lib, voice=base64.b64encode(voice).decode(), samples=N), open('build/editor.json', 'w'))
+    print('editor data', round(os.path.getsize('build/editor.json') / 1e6, 2), 'MB,', len(lib), 'recordings')
 
 def main():
     os.makedirs('build', exist_ok=True); os.makedirs('assets/sfx', exist_ok=True)
@@ -215,5 +286,6 @@ def main():
         talk = env > .5
         print(name, 'cues', len(cues), '| while voice speaks: voice', round(rms(v[talk] * .84), 1), 'dB, effects', round(rms(fx[talk] * .9), 1), 'dB')
     json.dump(sorted(USED), open('build/sfx_used.json', 'w'))
+    editor_data()
 
 main()

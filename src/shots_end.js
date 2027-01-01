@@ -112,7 +112,7 @@ export const SHOTS_C = {
     const h = new Human('man'); scene.add(h.root);
     nightGlow(scene, V(.8, .5, .9), .35);
     sit(h, -.12, -.15, .12);
-    duvet(scene, h.points(['body', 'cloth'], 3).filter(p => p.y < .3 && p.z > .02), { z0: -.02, x0: -.8, x1: .28, z1: 1.3 });
+    duvet(scene, h.points(['body', 'cloth'], 3).filter(p => p.y < .3 && p.z > .02), { z0: -.02, x0: -.8, x1: .28, z1: 1.3, spread: 7, smooth: 70, folds: .6 });
     const cool = sun(scene, V(1.5, 1.2, .8), 0x86a8d8, 0, V(), 1, 0);
     const camera = cam(32);
     return { scene, camera, frame(t) {
@@ -136,7 +136,7 @@ export const SHOTS_C = {
     pillow(scene, V(-.2, .25, -.55), .7, .3, .42, 0x8a7460).rotation.x = -.15;
     const h = new Human('man'); scene.add(h.root);
     sit(h, 0, -.15);
-    duvet(scene, h.points(['body', 'cloth'], 3).filter(p => p.y < .3 && p.z > .02), { z0: -.02, z1: 1.3 });
+    duvet(scene, [...h.points(['body', 'cloth'], 3).filter(p => p.y < .3 && p.z > -.08), ...Array.from({ length: 90 }, (_, i) => V(-.22 + (i % 10) * .049, .17, -.1 + Math.floor(i / 10) * .04))], { z0: -.13, z1: 1.3, spread: 7, smooth: 70, folds: .6 });
     sun(scene, V(-.8, 1.1, 1.6), 0xffd8b4, .75, V(0, .6, 0), 1, 0);
     sun(scene, V(1.6, .9, .4), 0x86a0d0, .5, V(), 1, 0);
     const camera = cam(28);
@@ -215,7 +215,7 @@ export const SHOTS_C = {
     pillow(scene, V(-.2, .25, -.55), .7, .3, .42, 0x8a7460).rotation.x = -.15;
     const h = new Human('man'); scene.add(h.root);
     sit(h, 0, -.15);
-    duvet(scene, h.points(['body', 'cloth'], 3).filter(p => p.y < .3 && p.z > .04), { z0: .02, z1: 1.3 });
+    duvet(scene, h.points(['body', 'cloth'], 3).filter(p => p.y < .3 && p.z > .04), { z0: .02, z1: 1.3, spread: 7, smooth: 70, folds: .6 });
     sun(scene, V(-.8, 1.1, 1.6), 0xffd8b4, .7, V(0, .6, 0), 1, 0);
     const camera = cam(32);
     return { scene, camera, frame(t) {
@@ -285,7 +285,7 @@ export const SHOTS_C = {
     };
     sleep(0);
     sheet.press(friend.points(['body', 'cloth'], 2).map(p => V(p.x, p.y - .02, p.z)), .06, .75);
-    duvet(scene, friend.points(['body', 'cloth'], 3).filter(p => p.z > .2), { z0: .3, z1: 1.7, x0: -.7, x1: .7 });
+    duvet(scene, friend.points(['body', 'cloth'], 3).filter(p => p.z > .2), { z0: .3, z1: 1.7, x0: -.7, x1: .7, spread: 7, smooth: 70, folds: .6 });
     const face = friend.facePoint(), front = friend.head_front();
     // warm key on the face, cool moon rim behind
     const key = new THREE.PointLight(0xffc08a, .55, 2.5, 1.6); key.position.copy(face).add(V(.45, .35, .2)); scene.add(key);

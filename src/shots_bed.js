@@ -54,7 +54,7 @@ export const SHOTS_A = {
     pillow(scene, V(0, .045, -.03), .62, .42, .14, 0xa89176, .045);
     const h = new Human('man'); scene.add(h.root);
     h.reset(); lie(h, 1.63, 0, .14);
-    duvet(scene, h.points(['body', 'cloth'], 3).filter(p => Math.abs(p.x) < .2), { z0: .78 });
+    duvet(scene, h.points(['body', 'cloth'], 3).filter(p => Math.abs(p.x) < .2), { z0: .78, spread: 7, smooth: 70, folds: .6 });
     const camera = cam(34);
     const rest = V(-.27, .13, .56), up = V(-.1, .44, .5);
     return { scene, camera, frame(t, u) {
@@ -83,41 +83,46 @@ export const SHOTS_A = {
     } };
   },
 
-  /* 7 — overhead: he rolls over onto his arm */
+  /* 7 — overhead: he rolls onto his side, both arms reaching out, knees drawn up */
   roll(t0, t1) {
-    const { scene, sheet } = bedroom({ win: 8 });
-    pillow(scene, V(-.05, .045, -.03), .72, .42, .14, 0xa89176, .045);
+    const { scene, sheet } = bedroom({ win: 7, sheetColor: 0x9c8a7a });
+    pillow(scene, V(0, .04, -.07), .66, .4, .13, 0xf1f1ee, .04);
+    pillow(scene, V(.4, .024, .5), .56, .8, .075, 0xe9e9e6);              // folded duvet under the arms
     const h = new Human('man'); scene.add(h.root);
     const camera = cam(36);
     const cv = document.createElement('canvas'); cv.width = cv.height = 128; const c = cv.getContext('2d');
     const g = c.createRadialGradient(64, 64, 2, 64, 64, 64);
-    g.addColorStop(0, 'rgba(255,190,110,.95)'); g.addColorStop(.3, 'rgba(255,60,20,.75)'); g.addColorStop(.62, 'rgba(255,30,0,.12)'); g.addColorStop(.72, 'rgba(255,90,40,.6)'); g.addColorStop(.82, 'rgba(255,30,0,0)');
+    g.addColorStop(0, 'rgba(255,200,130,.9)'); g.addColorStop(.28, 'rgba(255,60,20,.6)'); g.addColorStop(.6, 'rgba(255,30,0,.08)'); g.addColorStop(.72, 'rgba(255,90,40,.55)'); g.addColorStop(.82, 'rgba(255,30,0,0)');
     c.fillStyle = g; c.fillRect(0, 0, 128, 128);
     const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace;
     const hot = new THREE.Sprite(new THREE.SpriteMaterial({ map: tx, transparent: true, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0 })); scene.add(hot);
-    return { scene, camera, frame(t, u) {
-      const k = seg(t, t0 + .1, t0 + 1.0);
-      h.reset(); lie(h, 1.63, lerp(.14, -.02, k), .14 + .1 * Math.sin(k * PI * .5) * .7, k * 1.38);
-      h.head(.2, -.15 * (1 - k), -.1 * k); h.blink(1); 
-      // the right forearm slides under his head; the left arm rests along his side, clear of the torso
-      const f = h.facePoint(1.57, .1);
-      const path = vlerp(V(-.36, .08, .6), V(f.x - .03, .075, f.z + .07), k); path.x -= Math.sin(k * PI) * .14;
-      h.arm('r', path, vlerp(V(-1, .2, 0), V(-.5, 0, 1), k));
-      h.hand('r', vlerp(V(-.1, 0, 1), V(.45, .05, -1), k), V(0, 1, 0)); h.fingers('r', .2);
-      const hip = h.wp('thigh_l');
-      h.arm('l', vlerp(V(.36, .1, .66), hip.clone().add(V(-.12, .1, .04)), k), V(.2, 1, .3)); h.fingers('l', .4);
-      // the pressure point: a pulsing heat glow where the head weighs on the arm
+    sun(scene, V(1.2, 1.6, .9), 0xbfd0f0, .5, V(0, 0, .4), 1, 0);
+    return { scene, camera, frame(t) {
+      const k = seg(t, t0 + .15, t0 + 1.1), reachK = seg(t, t0 + .1, t0 + 1.15), low = seg(t, t0, t0 + .7);
+      const arc = Math.sin(Math.PI * reachK);                    // the top arm swings over the chest, never through it
+      const pose = () => { h.reset(); lie(h, 1.6, lerp(.08, -.02, k), lerp(.14, .17, k), -1.36 * k); };
+      pose();
+      h.head(lerp(0, .2, k), lerp(0, .12, k), lerp(0, -.14, k)); h.blink(seg(t, t0 + .15, t0 + .5)); h.morph('mouthOpen', .03);
+      // knees drawn up towards the front of the body
+      h.leg('l', vlerp(V(.12, .1, 1.55), V(-.1, .07, 1.28), k), vlerp(V(0, 1, 0), V(1, .05, -.1), k));
+      h.leg('r', vlerp(V(-.12, .1, 1.55), V(-.02, .2, 1.18), k), vlerp(V(0, 1, 0), V(1, .25, -.1), k));
+      // lower (left) arm reaches out under the pressure of the chest, upper (right) arm crosses over it
+      const sl = h.wp('upperarm_l'), sr = h.wp('upperarm_r');
+      h.arm('l', vlerp(V(.36, .08, .62), V(sl.x + .47, .095, sl.z - .17), low), vlerp(V(1, .2, 0), V(0, -.3, 1), low));
+      h.hand('l', vlerp(V(.1, 0, 1), V(.75, 0, -.66), low), V(0, 1, 0).lerp(V(0, -1, 0), low)); h.fingers('l', .2);
+      const rt = vlerp(V(-.36, .08, .62), V(sr.x + .43, .14, sr.z + .14), reachK); rt.y += .42 * arc; rt.z += .06 * arc;
+      h.arm('r', rt, vlerp(V(-1, .2, 0), V(0, .3, 1), reachK).add(V(0, .9 * arc, 0)));
+      h.hand('r', vlerp(V(-.1, 0, 1), V(1, -.1, -.05), reachK), V(0, -1, .1)); h.fingers('r', .28);
+      sheet.press(h.points(['body', 'cloth'], 2).map(p => V(p.x, p.y - .025 * k, p.z)), .06, .75);
+      // pressure glow on the arm that carries the weight
       const on = seg(t, 12.0, 12.35), beat = .75 + .25 * Math.sin((t - 12) * 11);
-      hot.position.copy(h.wp('lowerarm_r')).lerp(h.wp('hand_r'), .9); hot.position.y = .24; hot.material.opacity = on * beat;
-      hot.scale.setScalar(.17 * (.85 + .25 * beat));
-      h.leg('r', vlerp(V(-.12, .1, 1.62), V(-.22, .1, 1.5), k), vlerp(V(0, 1, 0), V(-1, 0, 0), k));
-      h.leg('l', vlerp(V(.12, .1, 1.62), V(-.34, .2, 1.32), k), vlerp(V(0, 1, 0), V(-1, .5, 0), k));
-      const pts = h.points(['body', 'cloth'], 2);
-      sheet.press(pts.map(p => V(p.x, p.y - .035 * k, p.z)), .06, .75);
-      const k2 = seg(t, t0 - .25, t1 + .25);
-      look(camera, vlerp(V(-.42, 2.02, 1.0), V(-.3, 1.5, .62), k2), V(-.1, 0, lerp(.42, .3, k2)), 0);
-      camera.up.set(0, 0, -1); camera.lookAt(-.1, 0, lerp(.42, .3, k2));
-      return { focus: camera.position.y - .18, aper: .35, exposure: 1.0 };
+      hot.position.copy(h.wp('upperarm_l')).lerp(h.wp('lowerarm_l'), .55); hot.position.y += .14;
+      hot.material.opacity = on * beat; hot.scale.setScalar(.2 * (.85 + .25 * beat));
+      const k2 = seg(t, t0 - .3, t1 + .3);
+      const tgt = V(lerp(.08, .2, k2), 0, lerp(.42, .36, k2));
+      camera.position.set(tgt.x + .02, lerp(2.55, 2.45, k2), tgt.z + .3);
+      camera.up.set(0, 0, -1); camera.lookAt(tgt);
+      return { focus: camera.position.distanceTo(tgt) - .12, aper: .25, exposure: 1.0 };
     } };
   },
 };

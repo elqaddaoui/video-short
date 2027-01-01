@@ -21,7 +21,7 @@ export const TRANS = [
   { d: .10, mode: 9 },
   { d: .46, mode: 2, center: [.42, .5] },
   { d: .36, mode: 1 },
-  { d: .56, mode: 3, center: [.45, .72] },
+  { d: .50, mode: 2, center: [.6, .62] },
   { d: .70, mode: 11 },
   { d: .44, mode: 6 },
   { d: .40, mode: 2, center: [.5, .5] },
