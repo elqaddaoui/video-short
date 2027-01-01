@@ -14,14 +14,14 @@ python3 tools/mix_variants.py                # three sound designs -> build/mix_
 python3 tools/build_html.py                  # MP4s + dist/explainer.html (template: tools/template.html)
 ```
 Frames are deterministic by time. The shipped `dist/explainer.html` was a time-limited render on a machine
-without a GPU: the file is 1080x1920 at 60 fps, but only 978 of the 2120 frames are unique (the rest repeat),
+without a GPU: the file is 1080x1920 at 60 fps, but only 1077 of the 2120 frames are unique (the rest repeat),
 and the 3D pass was rendered at 0.4-0.72 scale and upscaled. Captions are full resolution.
 
-| Time (s) | Effective frame rate |
+| Time (s) | Effective frame rate (approx.) |
 |---|---|
-| 0.0-4.2 and 17.7-19.8 | 60 |
-| 4.2-12.6 and 19.8-22.1 | 30 |
-| 12.6-17.7 and 22.1-35.3 | 15 |
+| 0.0-4.0 and 18.0-20.0 | 60 |
+| 4.0-16.5, 17.5-18.0, 20.0-22.0 and 32.5-35.3 | 30 |
+| 16.5-17.5 and 22.0-32.5 | 15 |
 
 ### Full-quality render (computer with a GPU; needs Node, FFmpeg, Python with numpy)
 ```bash

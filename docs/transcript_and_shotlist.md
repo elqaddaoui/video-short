@@ -59,3 +59,5 @@ Wording cross-checked with Whisper and Gemini.
 | 15 | limp | 28.40-30.80 | both hands hang dead |
 | 16 | nose | 30.80-32.80 | dials 150 with his nose |
 | 17 | send | 32.80-35.34 | forwards the video to the friend who sleeps on his hands |
+
+Later changes: the drawer transition at 16 s is now a power cut (picture collapses to a wire, sparks back); shot 7 has a new arm pose and pressure glow; shot 17 ends on the friend, whose phone buzzes and wakes him.

@@ -3,14 +3,9 @@ import json, os, re, html, urllib.request, urllib.parse, concurrent.futures as c
 OUT = '.cache/sfx2'
 BAD = re.compile(r'synth|8.?bit|chiptune|sfxr|bfxr|generated|vst|fl studio|ableton|midi|melody|\bloop\b|\bmusic', re.I)
 Q = {
- 'boom': 'deep impact hit recorded', 'slam': 'door slam heavy', 'punch': 'punch body hit foley', 'whooshbig': 'big whoosh swing',
- 'whip': 'whip crack', 'scratch': 'vinyl record scratch', 'register': 'cash register cha ching', 'bell': 'service desk bell ding',
- 'shutter': 'camera shutter dslr', 'pop': 'mouth pop', 'bubble': 'bubble wrap pop single', 'cork': 'cork pop bottle',
- 'boing': 'spring boing ruler', 'slide': 'slide whistle down', 'slideup': 'slide whistle up', 'squeak': 'rubber duck squeak',
- 'honk': 'bike horn honk', 'crickets': 'crickets night field recording', 'gasp': 'gasp person surprised', 'heart': 'heartbeat stethoscope',
- 'zap': 'electric spark zap recording', 'switch': 'light switch click', 'squish': 'squish wet foley', 'rope': 'rope tension creak',
- 'breath': 'sharp inhale breath', 'alarm': 'mechanical alarm clock bell ringing', 'slap': 'hand slap skin', 'crowd': 'small crowd wow reaction',
- 'paper': 'paper rip fast', 'splash': 'water splash small', 'knock': 'knock wood table', 'cymbal': 'cymbal swell soft mallets', 'rattle': 'matchbox shake',
+ 'spark': 'electric spark', 'shortc': 'short circuit sparks', 'tesla': 'tesla coil', 'buzz': 'electric buzz transformer', 'ring': 'alarm clock ringing',
+ 'vibe': 'phone vibration table', 'breaker': 'circuit breaker switch off', 'gurgle': 'water gurgle pipe', 'uwheart': 'heartbeat', 'bubbles': 'bubbles underwater',
+ 'plunge': 'jump into water underwater', 'gasp2': 'gasp male', 'zapper': 'bug zapper',
 }
 def get(u): return urllib.request.urlopen(urllib.request.Request(u, headers={'User-Agent': 'Mozilla/5.0 (video-short build)'}), timeout=60).read()
 def one(item):
@@ -31,7 +26,8 @@ def one(item):
         open(f'{OUT}/{key}_{sid}.mp3', 'wb').write(get(mp3.group(1).replace('-lq.mp3', '-hq.mp3')))
         out.append({'id': sid, 'title': t, 'dur': float(dur), 'author': au.group(1) if au else '?', 'desc': d[:90]})
     return key, out
+os.makedirs(OUT, exist_ok=True)
 meta = dict(cf.ThreadPoolExecutor(8).map(one, Q.items()))
-json.dump(meta, open(f'{OUT}/meta.json', 'w'), indent=1)
+json.dump(meta, open(f'{OUT}/meta3.json', 'w'), indent=1)
 for k, v in meta.items():
     for o in v: print(f"{k}_{o['id']} {o['dur']:.1f}s | {o['title'][:46]} | {o['desc'][:60]}")

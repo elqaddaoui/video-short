@@ -270,39 +270,53 @@ export const SHOTS_C = {
     } };
   },
 
-  /* 17 — forward it to the one who sleeps on his hands */
+  /* 17 — forward it to the one who sleeps on his hands; his phone lights up and he wakes */
   send(t0, t1) {
-    const { scene, sheet } = bedroom({ win: 12 });
+    const { scene, sheet } = bedroom({ win: 7 });
     const friend = new Human('friend'); scene.add(friend.root);
-    pillow(scene, V(.05, .045, -.35), .66, .42, .13, 0xa89176, .04);
+    pillow(scene, V(.08, .05, -.03), .6, .42, .15, 0xb8a084, .04);
     const sleep = t => {
-      friend.reset(); lie(friend, 1.3, .05, .17, -1.3);
-      friend.head(.15, .2, 0); friend.blink(1);
-      friend.arm('l', friend.wp('head').add(V(.07, -.1, -.02)), V(.3, 0, 1)); friend.hand('l', V(-.6, 0, -.8), V(0, 1, 0)); friend.fingers('l', .25);
-      friend.arm('r', V(.24, .08, .25), V(.5, 1, .2)); friend.fingers('r', .4);
+      const wake = seg(t, 34.72, 34.9);
+      friend.reset(); lie(friend, 1.62, 0, .19, -1.3);
+      friend.head(.12, .12, -.08); friend.blink(1 - wake); friend.morph('eyesWide', .45 * wake); friend.morph('browsUp', wake); friend.morph('mouthOpen', .03 + .16 * wake);
+      const f = friend.facePoint(1.58, .07);
+      friend.arm('r', V(f.x + .02, .11, f.z + .06), V(.3, 0, 1)); friend.hand('r', V(-.25, .05, -1), V(0, 1, 0)); friend.fingers('r', .2);
+      friend.arm('l', V(f.x + .09, .15, f.z + .09), V(.8, .6, .4)); friend.hand('l', V(-.7, -.15, -.7), V(0, -1, 0)); friend.fingers('l', .3);
     };
     sleep(0);
     sheet.press(friend.points(['body', 'cloth'], 2).map(p => V(p.x, p.y - .02, p.z)), .06, .75);
-    duvet(scene, friend.points(['body', 'cloth'], 3).filter(p => p.z > .15), { z0: .42, z1: 1.6, x0: -.7, x1: .7 });
-    const phone = makePhone(); scene.add(phone); phone.position.set(.0, .56, .78); phone.rotation.set(-.75, 0, 0);
+    duvet(scene, friend.points(['body', 'cloth'], 3).filter(p => p.z > .2), { z0: .3, z1: 1.7, x0: -.7, x1: .7 });
+    const face = friend.facePoint(), front = friend.head_front();
+    // warm key on the face, cool moon rim behind
+    const key = new THREE.PointLight(0xffc08a, .55, 2.5, 1.6); key.position.copy(face).add(V(.45, .35, .2)); scene.add(key);
+    sun(scene, V(-1.2, 1.2, -1), 0x7fa0e0, .65, V(), 1, 0);
+    const mine = makePhone(); scene.add(mine); mine.rotation.set(-.75, 0, 0);
+    const his = makePhone(); scene.add(his); his.position.set(face.x + .17, .15, face.z + .2); his.rotation.set(-1.42, 0, .5); his.chat(true);
+    const screen = new THREE.PointLight(0x9fd0ff, 0, .9, 1.5); screen.position.copy(his.position).add(V(.02, .1, 0)); scene.add(screen);
     const h = new Human('man'); scene.add(h.root);
     const camera = cam(34);
     return { scene, camera, frame(t) {
       sleep(t);
-      const sent = t >= 33.95; phone.chat(sent);
-      const k = clamp((t - 33.4) / .52), back = seg(t, 34.0, 34.35);
-      const target = phone.keyWorld('send').add(V(.06 * (1 - ease(k)), .04 * (1 - ease(k)) + Math.sin(k * PI) * .012, .05 * (1 - ease(k)))).add(V(.05 * back, .0, .06 * back));
-      h.reset(); h.root.rotation.set(0, PI, 0); h.root.position.set(.1, -.6, 1.4);
+      const sent = t >= 33.62; mine.chat(sent);
+      const go = seg(t, 33.72, 34.3), got = seg(t, 34.4, 34.52);
+      // my phone and hand, in the foreground, leave the frame with the camera move
+      mine.position.set(.0, .62, .95); mine.visible = h.root.visible = go < .55;
+      const k = clamp((t - 33.1) / .5);
+      const target = mine.keyWorld('send').add(V(.06 * (1 - ease(k)), .04 * (1 - ease(k)) + Math.sin(k * PI) * .012, .05 * (1 - ease(k))));
+      h.reset(); h.root.rotation.set(0, PI, 0); h.root.position.set(.1, -.6, 1.6);
       h.arm('r', h.wp('upperarm_r').add(V(0, -.1, -.4)), V(1, -.4, .3));
       h.hand('r', V(-.45, .2, -.85), V(-.2, -.9, -.3));
       h.fingers('r', { index: .15, middle: 1.2, ring: 1.3, pinky: 1.35, thumb: .5 });
       h.root.position.add(target.clone().sub(tip(h, 'r')));
-      const go = seg(t, 34.15, 34.9);
-      const pn = phone.position;
-      const pos = pn.clone().add(V(.05, .25, .36)).lerp(V(.85, .85, .45), go);
-      const tgt = pn.clone().add(V(0, -.005, 0)).lerp(V(.05, .14, -.2), go);
-      look(camera, pos, tgt);
-      return { focus: camera.position.distanceTo(vlerp(pn, V(.03, .17, -.27), go)), aper: .9, exposure: 1.08 };
+      his.visible = true; screen.intensity = got * (.16 + .05 * Math.sin(t * 30));
+      const buzz = got * Math.sin(t * 150) * .003 * Math.exp(-(t - 34.45) * 2.5);
+      his.position.x = face.x + .15 + buzz;
+      const push = seg(t, 34.2, 35.34);
+      const hero = face.clone().addScaledVector(front, lerp(.98, .74, push)).add(V(.06, lerp(.4, .27, push), lerp(.22, .14, push)));
+      const pos = mine.position.clone().add(V(.04, .24, .36)).lerp(hero, go);
+      const tgt = mine.position.clone().add(V(0, -.005, 0)).lerp(face.clone().add(V(.05, -.04, .05)), go);
+      look(camera, pos, tgt, -.55 * go);
+      return { focus: camera.position.distanceTo(vlerp(mine.position, face, go)), aper: .7, exposure: 1.15 };
     } };
   },
 };

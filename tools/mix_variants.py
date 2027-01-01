@@ -42,7 +42,11 @@ def render(cue):
 def foley(g=0):
     return [
         H(1.62, 'cloth_389417', 4.56, .7, -15+g), H(1.98, 'stretch_566193', 3.33, .7, -20+g),
-        H(15.72, 'drawer_364106', .14, .65, -11+g), H(21.215, 'drip_842164', .43, .28, -9+g),
+        H(15.66, 'switch_348225', 0, .3, -7+g, .6), H(15.70, 'boom_406493', 0, .5, -12+g, .6, 500),
+        H(16.02, 'spark_643861', 0, .35, -12+g), H(16.10, 'switch_348225', 0, .3, -12+g, 1.2),
+        H(33.78, 'snore_577384', .12, .62, -15+g), H(34.42, 'vibe_466787', 1.45, .42, -11+g),
+        H(34.72, 'gasp2_509880', .2, .45, -9+g),
+        H(21.215, 'drip_842164', .43, .28, -9+g),
         H(21.23, 'glass_506913', 0, .45, -17+g), H(21.52, 'cloth_389417', 7.08, .6, -21+g),
         H(25.95, 'tick_412751', .27, .95, -15+g),
         H(27.35, 'tap_533583', 1.105, .16, -11+g), H(27.62, 'tap_533583', 1.905, .16, -11+g),
@@ -142,6 +146,49 @@ THRILLER = foley(-1) + [
     H(30.75, 'rope_676988', 0, .8, -18, .8), H(32.55, 'knock_742356', .03, .2, -13, .8),
     H(33.98, 'whooshbig_855705', .06, .8, -12, .8), H(34.56, 'bell_685111', .80, 1.2, -16, .8), H(35.0, 'boom_406493', 0, 1.2, -13, .5, 600),
 ]
+# ---------- A, second pass: the sound of each scene ----------
+def HOOK():   # 0-5 s: alarm -> the dead hand slams it silent -> plunge into the artery
+    return [
+        H(.00, 'ring_14262', .12, .44, -10.5),                                    # alarm, cut dead by the hand
+        H(.42, 'slap_596511', 1.22, .35, -6), *BOOM(.42, -4),
+        H(.86, 'gasp2_344407', .1, .5, -9), H(.86, 'shutter_157812', .60, .28, -14),   # eyes snap open
+        R(1.46, 'whooshbig_237980', .28, .65, -14), H(1.46, 'switch_348225', 0, .3, -9, .55), *BOOM(1.46, -8),   # "dead"
+        H(2.00, 'rope_664929', .75, .6, -17), R(3.00, 'rope_664929', 1.7, .7, -15),   # wrist hauled up
+        H(3.04, 'punch_483999', .05, .45, -5, .8), H(3.05, 'slap_596511', 1.22, .35, -9, .75),  # flop
+        R(3.62, 'whooshbig_855705', .06, .5, -13), H(3.60, 'dive_718503', 0, .65, -6),   # plunge into the body
+        H(3.66, 'gurgle_454290', .2, 1.35, -17, .8, 1400), H(3.70, 'underwater_865358', .7, 1.2, -13, .8),
+        *[H(t, 'uwheart_688735', 0, .45, d, .9, 350) for t, d in ((3.82, -7), (4.30, -6), (4.90, -4))],
+        *[H(t, 'bubble_217761', .10, .25, -18, r, 1800) for t, r in ((3.95, .55), (4.08, .7), (4.22, .6), (4.43, .5), (4.62, .65))],  # cells bumping
+        H(4.40, 'squish_862078', .9, .6, -13, .75), H(4.62, 'stretch_566193', 3.33, .45, -14, .7),  # clamp tightens
+        H(4.90, 'punch_483999', .05, .45, -9, .55, 700),                        # flow jams
+    ]
+def NERVE():  # 8.45-11.2: the nerve as a live wire
+    return [
+        H(8.60, 'switch_348225', 0, .3, -8, .7), H(8.62, 'spark_643861', 0, .35, -11, .8),
+        H(8.62, 'buzz_648726', 3.0, 2.35, -20),                                 # transformer hum under the run
+        H(9.05, 'spark_51269', .05, 1.65, -21.5, 1.05, 5500), H(9.10, 'tesla_415962', 9.95, 1.1, -21.5, 1.0, 5500),
+        *[H(t, 'zap_189630', .01, .2, -14, r) for t, r in ((9.05, .65), (9.45, .8), (9.82, .95), (10.15, 1.12), (10.42, 1.3))],  # rising
+        H(10.65, 'spark_643861', 0, .4, -8), H(10.66, 'boom_406493', 0, .7, -13, .7, 700),
+        H(10.72, 'knock_742356', .03, .2, -10, 1.3),                            # fingers snap shut
+    ]
+def IONS():   # 18.55-20.9: pins and needles, then ions pouring through the channel
+    r = np.random.default_rng(5)
+    return [
+        H(18.55, 'geiger_555932', .0, .85, -15), *[H(18.62 + i * .115, 'zap_189630', .01, .16, -20.5, .9 + (i % 3) * .3) for i in range(6)],
+        H(19.24, 'dive_718503', 0, .6, -11, 1.15), H(19.36, 'bubbles_539823', 1.6, 1.5, -16),
+        H(19.38, 'geiger_555932', 1.0, 1.5, -17, 1.2), H(19.40, 'buzz_648726', 5.0, 1.45, -23, 1.6),
+        # every ion that drops through gets its own glassy pop, deliberately out of rhythm
+        *[H(float(t), 'bubble_399334', 0, .2, -16.5 - float(r.uniform(0, 4)), float(r.uniform(.8, 2.1)), echo=.3)
+          for t in 19.42 + np.sort(r.uniform(0, 1.35, 13))],
+        *[H(t, 'spark_643861', 0, .25, -17.5, q) for t, q in ((19.58, 1.4), (20.03, .7), (20.17, 1.7), (20.55, .9))],
+        H(20.12, 'scratch_452711', 1.83, .5, -17),
+    ]
+_cut = ((0, 5.1), (8.4, 11.04), (14.5, 16.7), (18.4, 20.6), (33.9, 36))
+HYPE = foley() + [c for c in HYPE[len(foley()):] if not any(a <= c[0] < b for a, b in _cut)] + HOOK() + NERVE() + IONS() + [
+    H(14.62, 'scratch_431780', .62, .45, -14),
+    H(33.98, 'whooshbig_855705', .06, .6, -13, 1.3), *BOOM(34.74, -8), H(34.95, 'bell_685111', .80, .38, -15),
+]
+
 VARIANTS = {'hype': HYPE, 'comedy': COMEDY, 'thriller': THRILLER}
 
 def main():

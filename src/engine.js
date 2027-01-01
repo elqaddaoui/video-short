@@ -20,7 +20,7 @@ const ldrA = new THREE.WebGLRenderTarget(rw, rh), ldrB = new THREE.WebGLRenderTa
 const quadCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)), quadScene = new THREE.Scene();
 quadScene.add(quad);
 const VS = 'varying vec2 v; void main(){ v=uv; gl_Position=vec4(position.xy,0.,1.); }';
-const pass = (fs, uniforms) => new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: fs, uniforms, depthTest: false, depthWrite: false });
+const pass = (fs, uniforms, vs = VS) => new THREE.ShaderMaterial({ vertexShader: vs, fragmentShader: fs, uniforms, depthTest: false, depthWrite: false });
 const U = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, { value: v }]));
 
 const COC = `
@@ -62,12 +62,12 @@ void main(){
 }`, U({ tC: null, tB: null, tD: null, near: .01, far: 50, focus: 1, aper: 0, exposure: 1, sat: 1, tint: new THREE.Vector3(1, 1, 1) }));
 
 const fin = pass(`
-varying vec2 v; uniform sampler2D tA, tB; uniform float p, time; uniform int mode; uniform vec2 center;
+varying vec2 vS; uniform sampler2D tA, tB; uniform float p, time; uniform int mode; uniform vec2 center; uniform float kick, pump;
 vec3 zoomS(sampler2D t, vec2 uv, float s, float blur){ vec3 c=vec3(0.); for(int i=0;i<10;i++){ float k=1./(1.+ (s + blur*float(i)/10.)); c+=texture2D(t,center+(uv-center)*k).rgb; } return c/10.; }
 vec3 dirS(sampler2D t, vec2 uv, vec2 off, float blur){ vec3 c=vec3(0.); for(int i=0;i<10;i++){ c+=texture2D(t,clamp(uv+off+vec2(0.,blur*(float(i)/10.-.5)),0.,1.)).rgb; } return c/10.; }
 float h(vec2 p){ return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453); }
 void main(){
-  vec3 col; float e=p*p*(3.-2.*p); float bell=sin(p*3.14159);
+  vec2 v=(vS-.5)*(1.-kick*.07-pump*.035)+.5+vec2(sin(time*97.),cos(time*83.))*kick*.012; vec3 col; float e=p*p*(3.-2.*p); float bell=sin(p*3.14159);
   vec2 asp=vec2(.5625,1.);
   if(mode==0) col=texture2D(tA,v).rgb;
   else if(mode==1) col=mix(texture2D(tA,v).rgb, texture2D(tB,v).rgb, e);                                   // dissolve
@@ -89,11 +89,27 @@ void main(){
       float rim=pow(r,6.)*(1.-grow);
       col=inside*(1.08-rim*.55)+vec3(.16,.11,.06)*(1.-grow)+vec3(1.,.86,.62)*(spec*.9+rim*smoothstep(0.,-.1,d.y)*.35)*(1.-grow); }
     else col=texture2D(tA,v).rgb*(1.-.25*exp(-pow((r-1.08)*9.,2.))); }
+  else if(mode==11){ // power cut: the picture collapses into a glowing wire, dies, then sparks back on
+    float off=smoothstep(0.,.34,p), on=smoothstep(.62,1.,p);
+    float open = p<.5 ? 1.-off : on;
+    float hgt=max(.0025, open*open), wid = p<.5 ? 1.-smoothstep(.34,.48,p) : smoothstep(.50,.64,p);
+    vec2 q=vec2(.5+(v.x-.5)/max(wid,.002), .5+(v.y-.5)/hgt);
+    float inside=step(0.,q.x)*step(q.x,1.)*step(0.,q.y)*step(q.y,1.);
+    vec3 pic = p<.5 ? texture2D(tA,clamp(q,0.,1.)).rgb : texture2D(tB,clamp(q,0.,1.)).rgb;
+    float hot=1.-open;
+    col=inside*mix(pic, vec3(1.,.82,.5), smoothstep(.75,1.,hot));
+    float jag=(h(vec2(floor(v.x*46.),floor(time*30.)))-.5)*.012*step(.48,p);
+    float line=exp(-pow((v.y-.5-jag)*150.,2.))*step(abs(v.x-.5),wid*.5)*smoothstep(.6,1.,hot);
+    float spark=exp(-dot((v-.5)*vec2(1.,1.78),(v-.5)*vec2(1.,1.78))*900.)*smoothstep(.4,.5,p)*(1.-smoothstep(.5,.62,p));
+    col+=vec3(1.,.6,.2)*(line*1.3+spark*2.); }
   else { col = p<.5 ? texture2D(tA,v).rgb : texture2D(tB,v).rgb; }                                          // hard (match cut)
+  col*=1.+pump*.22*smoothstep(.15,.75,length(v-.5));
+  col.r*=1.+pump*.14;
+  col+=vec3(1.,.72,.42)*kick*kick*.16;
   float g=h(v*vec2(1080.,1920.)+fract(time*7.31)*100.)-.5;
   col+=g*.045*(1.-dot(col,vec3(.33))*.6);
   gl_FragColor=vec4(col,1.);
-}`, U({ tA: null, tB: null, p: 0, time: 0, mode: 0, center: new THREE.Vector2(.5, .5) }));
+}`, U({ tA: null, tB: null, p: 0, time: 0, mode: 0, center: new THREE.Vector2(.5, .5), kick: 0, pump: 0 }), VS.replace(/\bv\b/g, 'vS'));
 
 function draw(mat, target) { quad.material = mat; renderer.setRenderTarget(target); renderer.render(quadScene, quadCam); }
 
@@ -153,6 +169,8 @@ function captions(t) {
   ctx.restore();
 }
 
+// hand lands, wrist flops, clot, signal dies, friend wakes / heartbeats inside the vessel
+const KICKS = [.42, 3.04, 4.90, 15.72, 34.72], PUMPS = [3.82, 4.30, 4.90];
 window.renderAt = async t => {
   let i = SHOTS.findIndex(s => t < s.t1); if (i < 0) i = SHOTS.length - 1;
   // transition window around a boundary
@@ -162,6 +180,8 @@ window.renderAt = async t => {
     if (t >= b - d / 2 && t < b + d / 2) tr = { k, p: (t - (b - d / 2)) / d, ...TRANS[k] };
   }
   fin.uniforms.time.value = t;
+  const hit = (list, decay) => list.reduce((m, h) => t >= h ? Math.max(m, Math.exp(-(t - h) * decay)) : m, 0);
+  fin.uniforms.kick.value = hit(KICKS, 13); fin.uniforms.pump.value = hit(PUMPS, 7);
   if (tr) {
     const ov = tr.overlay ? overlayFor(tr.overlay, tr.p) : null;
     const mode = ov ? 8 : tr.mode;

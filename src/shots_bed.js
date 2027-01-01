@@ -89,14 +89,27 @@ export const SHOTS_A = {
     pillow(scene, V(-.05, .045, -.03), .72, .42, .14, 0xa89176, .045);
     const h = new Human('man'); scene.add(h.root);
     const camera = cam(36);
+    const cv = document.createElement('canvas'); cv.width = cv.height = 128; const c = cv.getContext('2d');
+    const g = c.createRadialGradient(64, 64, 2, 64, 64, 64);
+    g.addColorStop(0, 'rgba(255,190,110,.95)'); g.addColorStop(.3, 'rgba(255,60,20,.75)'); g.addColorStop(.62, 'rgba(255,30,0,.12)'); g.addColorStop(.72, 'rgba(255,90,40,.6)'); g.addColorStop(.82, 'rgba(255,30,0,0)');
+    c.fillStyle = g; c.fillRect(0, 0, 128, 128);
+    const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace;
+    const hot = new THREE.Sprite(new THREE.SpriteMaterial({ map: tx, transparent: true, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0 })); scene.add(hot);
     return { scene, camera, frame(t, u) {
-      const k = seg(t, t0 + .1, t0 + 1.25);
+      const k = seg(t, t0 + .1, t0 + 1.0);
       h.reset(); lie(h, 1.63, lerp(.14, -.02, k), .14 + .1 * Math.sin(k * PI * .5) * .7, k * 1.38);
       h.head(.2, -.15 * (1 - k), -.1 * k); h.blink(1); 
-      // the right arm ends up folded under the chest and head
-      h.arm('r', vlerp(V(-.36, .08, .6), V(-.14, .045, .03), k), vlerp(V(-1, .2, 0), V(-1, -.2, .9), k));
-      h.hand('r', vlerp(V(-.1, 0, 1), V(.9, 0, -.45), k), V(0, 1, 0)); h.fingers('r', .3);
-      h.arm('l', vlerp(V(.36, .1, .66), V(-.3, .12, .42), k), V(1, 1, .2)); h.fingers('l', .45);
+      // the right forearm slides under his head; the left arm rests along his side, clear of the torso
+      const f = h.facePoint(1.57, .1);
+      const path = vlerp(V(-.36, .08, .6), V(f.x - .03, .075, f.z + .07), k); path.x -= Math.sin(k * PI) * .14;
+      h.arm('r', path, vlerp(V(-1, .2, 0), V(-.5, 0, 1), k));
+      h.hand('r', vlerp(V(-.1, 0, 1), V(.45, .05, -1), k), V(0, 1, 0)); h.fingers('r', .2);
+      const hip = h.wp('thigh_l');
+      h.arm('l', vlerp(V(.36, .1, .66), hip.clone().add(V(-.12, .1, .04)), k), V(.2, 1, .3)); h.fingers('l', .4);
+      // the pressure point: a pulsing heat glow where the head weighs on the arm
+      const on = seg(t, 12.0, 12.35), beat = .75 + .25 * Math.sin((t - 12) * 11);
+      hot.position.copy(h.wp('lowerarm_r')).lerp(h.wp('hand_r'), .9); hot.position.y = .24; hot.material.opacity = on * beat;
+      hot.scale.setScalar(.17 * (.85 + .25 * beat));
       h.leg('r', vlerp(V(-.12, .1, 1.62), V(-.22, .1, 1.5), k), vlerp(V(0, 1, 0), V(-1, 0, 0), k));
       h.leg('l', vlerp(V(.12, .1, 1.62), V(-.34, .2, 1.32), k), vlerp(V(0, 1, 0), V(-1, .5, 0), k));
       const pts = h.points(['body', 'cloth'], 2);
